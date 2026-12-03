@@ -17,7 +17,7 @@ from PIL import Image, ImageEnhance, ImageFilter, ImageStat
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist" / "thumbs"
 NAIP = "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage"
-HEADERS = {"User-Agent": "HeatScape course project (github.com/terbear15/Ai-Urban-Heatscape)"}
+HEADERS = {"User-Agent": "HeatScape course project (github.com/terryboxuanxu/Geospatial-Heatscape)"}
 SIZE = 800
 
 

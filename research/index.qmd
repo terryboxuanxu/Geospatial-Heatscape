@@ -35,4 +35,4 @@ These are model outputs, **not field measurements or temperature reductions**. S
 
 This is a Python migration preview, not the completed course submission. Native routing and dashboard checks are documented in the repository. Browser visual and click-through verification remains pending because the preview tool reached its usage limit. GPS location is not implemented; typed origins are supported.
 
-[Source code](https://github.com/terbear15/Ai-Urban-Heatscape) · [Previous version](../index.html)
+[Source code](https://github.com/terryboxuanxu/Geospatial-Heatscape) · [Previous version](../index.html)

@@ -44,7 +44,7 @@ WHOLE = {}  # whole-file GeoJSON layers, downloaded once
 GOOD_TYPES = {"administrative", "neighbourhood", "neighborhood", "suburb", "quarter", "district", "borough",
               "city", "town", "village", "local_authority", "census", "park", "national_park", "protected_area",
               "historic", "garden", "nature_reserve", "political"}
-HEADERS = {"User-Agent": "HeatScape course project (github.com/terbear15/Ai-Urban-Heatscape)"}
+HEADERS = {"User-Agent": "HeatScape course project (github.com/terryboxuanxu/Geospatial-Heatscape)"}
 GEOD = Geod(ellps="WGS84")
 STATES = {"new-york": "New York", "los-angeles": "California", "chicago": "Illinois", "houston": "Texas",
           "phoenix": "Arizona", "san-diego": "California", "dallas": "Texas", "charlotte": "North Carolina",
