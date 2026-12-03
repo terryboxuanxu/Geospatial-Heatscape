@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 import requests
 
 API = "https://api.openstreetmap.org/api/0.6/map"
-HEADERS = {"User-Agent": "HeatScape course project (github.com/terbear15/Ai-Urban-Heatscape)"}
+HEADERS = {"User-Agent": "HeatScape course project (github.com/terryboxuanxu/Geospatial-Heatscape)"}
 
 
 def _get(bbox):

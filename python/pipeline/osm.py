@@ -8,7 +8,7 @@ import requests
 from .common import RAW, log, parts
 
 API = "https://api.openstreetmap.org/api/0.6/map"
-HEADERS = {"User-Agent": "HeatScape course project (github.com/terbear15/Ai-Urban-Heatscape)"}
+HEADERS = {"User-Agent": "HeatScape course project (github.com/terryboxuanxu/Geospatial-Heatscape)"}
 
 
 def _get(bbox):
