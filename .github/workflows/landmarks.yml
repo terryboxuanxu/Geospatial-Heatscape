@@ -1,0 +1,31 @@
+name: Search landmarks
+
+# Adds landmarks mapped as OSM relations (multipolygon parks, big stations) to the search lists.
+on:
+  workflow_dispatch:
+    inputs:
+      cities: {description: "Slugs separated by spaces (empty = all)", required: false, default: ""}
+  push:
+    branches: [main]
+    paths: [python/add_landmarks.py, .github/workflows/landmarks.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install shapely requests
+      - run: python -u python/add_landmarks.py ${{ github.event.inputs.cities }}
+      - name: Commit generated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add dist/data/*-places.js
+          git diff --cached --quiet || git commit -m "Search landmarks from OSM relations"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

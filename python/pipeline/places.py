@@ -25,7 +25,7 @@ def kind_label(tags):
     return "place"
 
 
-def collect(nodes, ways, reach_polygon, edges, street_names):
+def collect(nodes, ways, reach_polygon, edges, street_names, relations=None):
     """Return (search places, pause places). Each search place: [name, kind, lon, lat, street]."""
     elements = []
     for lon, lat, tags in nodes.values():
@@ -36,6 +36,14 @@ def collect(nodes, ways, reach_polygon, edges, street_names):
             pts = [nodes[r] for r in refs if r in nodes]
             if pts:
                 elements.append((sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts), tags))
+    # Landmarks mapped as relations (multipolygon parks such as Boston Common, big stations).
+    for members, tags in (relations or {}).values():
+        if not tags.get("name") or tags.get("type") not in {"multipolygon", "site", None}:
+            continue
+        pts = [nodes[r] for kind, ref, role in members if kind == "way" and role in {"outer", ""} and ref in ways
+               for r in ways[ref][0] if r in nodes]
+        if pts:
+            elements.append((sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts), tags))
     # Nearest street name for each place (edge midpoints), so same-name places can be told apart.
     mids = np.array([[(e[2] + e[4]) / 2, (e[3] + e[5]) / 2] for e in edges]) if edges else np.zeros((0, 2))
     street_tree = cKDTree(mids) if len(mids) else None
