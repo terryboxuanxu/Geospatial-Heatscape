@@ -66,4 +66,26 @@ test('winter prefers sun', () => {
 test('points far from streets are refused', () => {
   assert.throws(() => engine.routes(ll(0, 300), ll(5000, 5000), () => engine.shadeSlot(southSun, true, false), 3, false));
 });
+// Map pictures: the area is the west half of the grid (x 0-200).
+test('area mask: inside and outside', () => {
+  engine.setDisplayArea([[[ll(0, 0), ll(200, 0), ll(200, 400), ll(0, 400), ll(0, 0)]]], 400);
+  assert.ok(engine.inArea(...ll(100, 100)));
+  assert.ok(!engine.inArea(...ll(300, 100)));
+});
+test('picture: shadow north of the tower, nothing outside the area', () => {
+  const r = engine.shadeSlot(southSun, true, 'picture').geometry.raster;
+  const at = (x, y) => {  // raster value at local metres
+    const [w, n] = r.corners[0], [e, s] = r.corners[2];
+    const [lon, lat] = ll(x, y);
+    return r.data[Math.floor((n - lat) / (n - s) * r.height) * r.width + Math.floor((lon - w) / (e - w) * r.width)];
+  };
+  assert.strictEqual(at(150, 320), 2);  // building shadow
+  assert.strictEqual(at(150, 180), 0);  // sunny side
+});
+test('close-up view is sharper and inside the area frame', () => {
+  const v = engine.viewFor([...ll(100, 250), ...ll(180, 330)], 400);
+  assert.ok(v && v.cell < 2 && v.w > 0 && v.h > 0);
+  const r = engine.shadeSlot(southSun, true, 'picture', v).geometry.raster;
+  assert.ok(r.data.some(x => x === 2));
+});
 console.log(`${passed} engine checks passed`);

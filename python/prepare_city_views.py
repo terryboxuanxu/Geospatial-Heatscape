@@ -329,6 +329,10 @@ def main():
                 print(name, f"after filling notches {base.area / 1e6:.1f} km2")
             final = fill_small_holes(base.buffer(0.5, join_style=2).buffer(-0.5, join_style=2)).intersection(city).buffer(0)
             final = joined_parts(final)
+            # Narrow notches (under ~360 m across, e.g. a rail yard cut into the edge) are closed:
+            # a notch is hard to navigate around. Every filled spot stays within about the
+            # 150 m margin the shade data already covers.
+            final = joined_parts(final.buffer(180, quad_segs=4, join_style=2).buffer(-180, quad_segs=4, join_style=2).intersection(city).buffer(0))
             if key == "new-york":
                 # Manhattan only: New York County's tracts, so no Brooklyn or Queens shoreline.
                 manhattan = unary_union([t["geom"] for t in pool if t["county"] == "061"])
@@ -338,7 +342,12 @@ def main():
             wet = water(CITIES[key][0], {t["county"] for t in pool}, forward)
             if wet is not None:
                 final = final.difference(wet).buffer(0)
-            final = unary_union([p for p in getattr(final, "geoms", [final]) if p.area > 20000])
+                # A clean shoreline: slips between piers and other inlets under ~100 m wide are
+                # closed (a ragged dashed edge along the water is hard to read), small ponds and
+                # fountains (under 1 ha) stay part of the area, and slivers under 10 ha are dropped.
+                final = final.buffer(50, quad_segs=4, join_style=2).buffer(-50, quad_segs=4, join_style=2).buffer(0)
+            final = fill_small_holes(final, 10_000)
+            final = unary_union([p for p in getattr(final, "geoms", [final]) if p.area > 100_000])
             # List only zones that really ended up inside the area (a zone across a wide river is lost).
             zones = [z for z, i in zip(zones, kept) if flat[i].intersection(final).area >= 0.25 * flat[i].area]
             land = transform(reverse, final).buffer(0)
@@ -356,7 +365,7 @@ def main():
         summer, summer_name, winter, winter_name = TIME_ZONES[CITY_ZONE[key]]
         views[key].update(
             tz={"summer": summer, "summerName": summer_name, "winter": winter, "winterName": winter_name},
-            areaName="Center City" if key == "philadelphia" else "Downtown",
+            areaName={"philadelphia": "Center City", "new-york": "Manhattan"}.get(key, "Downtown"),
             # The shade map opens for a city once its data file exists.
             shade=(ROOT / "dist" / "data" / f"{key}.js").exists(),
         )

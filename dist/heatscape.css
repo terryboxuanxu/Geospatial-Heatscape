@@ -300,6 +300,10 @@ dialog h3 { font-size: 14.5px; margin: 22px 0 4px; }
   .map-panel { order: 0; }
   aside { order: 1; border-right: 0; border-top: 1px solid var(--line); }
   .map-stage { height: 62vh; min-height: 360px; }
+  /* Icon-only map buttons, low on the right, so they never cover the start marker. */
+  .map-buttons { top: auto; bottom: 40px; }
+  .map-buttons button { font-size: 0; gap: 0; padding: 9px; }
+  .map-buttons .icon { width: 16px; height: 16px; }
   .sun-controls { flex-wrap: wrap; gap: 10px 14px; }
   .timeline { order: 3; flex-basis: 100%; }
   .date-field { border: 0; padding: 0; margin-left: auto; }

@@ -43,8 +43,9 @@ let pendingLayers = null;
 worker.onmessage = ({data}) => {
   if (data.type === 'ready') return onData(data.stats);
   if (data.type === 'layers') {
-    pendingLayers = data;
-    if (map.getSource('buildings')) map.getSource('buildings').setData(data.buildings);
+    // A Blob of GeoJSON: the map loads it in its own worker, off the main thread.
+    pendingLayers = {buildings: URL.createObjectURL(data.buildings), blob: data.buildings};
+    if (map.getSource('buildings')) map.getSource('buildings').setData(pendingLayers.buildings);
     return;
   }
   const job = pending.get(data.id);
@@ -56,7 +57,9 @@ worker.onerror = () => {
   problem('The shade model could not start in this browser. Please refresh the page.');
   loading(null);
 };
-worker.postMessage({type: 'init', slug: CITY.slug, version: CITY.version});
+// Phones get a lighter shade picture (about half the pixels): less memory, quicker updates.
+const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+worker.postMessage({type: 'init', slug: CITY.slug, version: CITY.version, maxPixels: phone ? 2800 : 4000});
 
 // ---------- loading steps (U5) ----------
 const steps = ['stepMap', 'stepData', 'stepShade'];
@@ -69,7 +72,7 @@ function loading(step) {
 
 // ---------- state ----------
 let season = 'summer', ready = false, mapReady = false, dataReady = false, stats = null;
-let picking = null, result = null, selected = 'best', routeVersion = 0, shadeVersion = 0;
+let picking = null, result = null, selected = 'best', routeVersion = 0;
 const endpoints = {start: null, end: null};
 const markers = {};
 const hasLocation = key => Boolean(endpoints[key] && endpoints[key].label === $(key).value.trim());
@@ -119,6 +122,11 @@ if (map) {
   map.addControl(scale, 'bottom-left');
   map.on('error', event => {
     if (event.sourceId === 'base' || event.sourceId === 'labels') problem('Background map tiles are not loading. Routes and shade still work.');
+    // A browser that will not let the map's worker read the Blob: hand it the parsed data instead.
+    if (event.sourceId === 'buildings' && pendingLayers && pendingLayers.blob && !pendingLayers.parsed) {
+      pendingLayers.parsed = true;
+      pendingLayers.blob.text().then(text => map.getSource('buildings').setData(JSON.parse(text)));
+    }
   });
   map.on('load', () => {
     document.querySelectorAll('.maplibregl-ctrl-attrib.maplibregl-compact-show').forEach(el => { el.classList.remove('maplibregl-compact-show'); el.removeAttribute('open'); });
@@ -131,6 +139,10 @@ if (map) {
     const [w0, s0, e0, n0] = [CITY.bounds[0][0], CITY.bounds[0][1], CITY.bounds[1][0], CITY.bounds[1][1]];
     map.addSource('shade-image', {type: 'image', url: blank, coordinates: [[w0, n0], [e0, n0], [e0, s0], [w0, s0]]});
     map.addLayer({id: 'shade-image', type: 'raster', source: 'shade-image', paint: {'raster-opacity': .9, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+    map.addSource('shade-detail', {type: 'image', url: blank, coordinates: [[w0, n0], [e0, n0], [e0, s0], [w0, s0]]});
+    map.addLayer({id: 'shade-detail', type: 'raster', source: 'shade-detail', paint: {'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+    map.on('move', () => ready && showPictures());
+    map.on('moveend', shadeForView);
     map.addSource('buildings', {type: 'geojson', data: pendingLayers ? pendingLayers.buildings : empty});
     map.addLayer({id: 'buildings', type: 'fill', source: 'buildings', paint: {
       'fill-color': css('--map-building'), 'fill-outline-color': css('--map-building-edge'),
@@ -243,14 +255,12 @@ function pausePlaces() {
   };
   const kept = [];
   for (const p of stats.pois || []) {
-    if (areaRings && !areaRings.some(r => contains([p[2], p[3]], r))) continue;  // only inside the dashed area
     if (generic[p[1]] && generic[p[1]].test(String(p[0]).trim())) continue;
     const radius = p[1] === 'water' ? 150 : 300;
     if (kept.some(q => q[1] === p[1] && (p[1] === 'water' || q[0] === p[0]) && near(p, q, radius))) continue;
     kept.push(p);
   }
-  if (areaRings) pauseCache = kept;
-  return kept;
+  return (pauseCache = kept);  // the worker already kept only places inside the dashed area
 }
 
 function updatePause() {
@@ -317,7 +327,7 @@ async function lookup(query, suggest) {
   if (local.length) return local;
   if (suggest && query.trim().length < 4) return [];
   const found = await findAddresses(query);
-  if (!found.length && !suggest) throw new Error(`Nothing found inside the ${CITY.areaName.toLowerCase()} area. Try a landmark or a street address, or pick the point on the map.`);
+  if (!found.length && !suggest) throw new Error(`Nothing found inside the ${CITY.areaName === 'Downtown' ? 'downtown' : CITY.areaName} area. Try a landmark or a street address, or pick the point on the map.`);
   return found;
 }
 const timers = {}, searches = {start: 0, end: 0};
@@ -407,8 +417,8 @@ function setSeason(next, quiet) {
   if (hasTrip()) calculate();
 }
 
-// Shadows on the map. While the slider moves only the shadows update (U13).
-let shadeBusy = false, shadeAgain = false, shadeUrl = null;
+// Shadows on the map (U13): one picture of the whole area, and a sharper close-up of the
+// view once zoomed in to street level. While the slider moves only the shadows update.
 function rgba(token, alpha) {
   const ctx = rgba.ctx || (rgba.ctx = document.createElement('canvas').getContext('2d'));
   ctx.fillStyle = '#000'; ctx.fillStyle = css(token);
@@ -416,20 +426,57 @@ function rgba(token, alpha) {
   return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), alpha];
 }
 const shadeColors = () => ({1: rgba('--map-tree-shadow', 118), 2: rgba('--map-building-shadow', 118), 3: rgba('--map-tree', 108)});
-async function refreshShade() {
+// A close-up is painted once the whole-area picture's pixels look blocky: each covers more
+// than 1.5 screen pixels. Until the first picture arrives, assume street level (zoom 14.5).
+let detailZoom = 14.5;
+const pictures = {
+  base: {layer: 'shade-image', busy: false, again: false, url: null, stamp: -1, frame: null},
+  detail: {layer: 'shade-detail', busy: false, again: false, url: null, stamp: -1, frame: null},
+};
+let shadeStamp = 0;  // goes up whenever the time, the trees or the colors change
+const zoomedIn = () => map.getZoom() >= detailZoom;
+const viewBounds = () => { const b = map.getBounds(); return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; };
+const covers = (frame, v) => Boolean(frame) && v[0] >= frame[0] && v[1] >= frame[1] && v[2] <= frame[2] && v[3] <= frame[3];
+// One picture at a time (two half-clear pictures on top of each other would darken the shade).
+function showPictures() {
+  const close = zoomedIn() && covers(pictures.detail.frame, viewBounds());
+  map.setPaintProperty('shade-detail', 'raster-opacity', close ? .9 : 0);
+  map.setPaintProperty('shade-image', 'raster-opacity', close ? 0 : .9);
+}
+async function paintShade(kind) {
+  const pic = pictures[kind];
   if (!ready) return;
-  if (shadeBusy) { shadeAgain = true; return; }
-  shadeBusy = true;
-  const version = ++shadeVersion, trees = useTrees();
+  if (pic.busy) { pic.again = true; return; }
+  pic.busy = true;
+  const stamp = shadeStamp, trees = useTrees();
   try {
-    const out = await call({type: 'shade', time: departure(), lat: center[1], lon: center[0], trees, colors: shadeColors()});
-    if (version === shadeVersion && out.image) {
-      const url = URL.createObjectURL(out.image);
-      map.getSource('shade-image').updateImage({url, coordinates: out.corners});
-      if (shadeUrl) setTimeout(URL.revokeObjectURL.bind(URL, shadeUrl), 2000);
-      shadeUrl = url;
+    const out = await call({type: 'shade', time: departure(), lat: center[1], lon: center[0], trees, colors: shadeColors(),
+                            view: kind === 'detail' ? viewBounds() : null, pixels: phone ? 1600 : 2400});
+    if (out.none) {  // the whole-area picture is already as sharp as a close-up would be
+      pic.frame = null; pic.stamp = stamp;
+      if (pictures.base.stamp !== shadeStamp) paintShade('base');
     }
-    if (version === shadeVersion) {
+    if (out.pixels) {
+      // A browser whose worker cannot draw: turn the raw pixels into a picture here.
+      const canvas = document.createElement('canvas');
+      canvas.width = out.width; canvas.height = out.height;
+      canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(out.pixels), out.width, out.height), 0, 0);
+      out.image = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    }
+    if (out.image) {
+      const url = URL.createObjectURL(out.image);
+      map.getSource(pic.layer).updateImage({url, coordinates: out.corners});
+      if (pic.url) setTimeout(URL.revokeObjectURL.bind(URL, pic.url), 2000);
+      pic.url = url;
+      pic.stamp = stamp;
+      pic.frame = [out.corners[0][0], out.corners[2][1], out.corners[2][0], out.corners[0][1]];
+      if (kind === 'base' && out.width) {
+        const cos = Math.cos(center[1] * Math.PI / 180), cell = (pic.frame[2] - pic.frame[0]) * 111320 * cos / out.width;
+        detailZoom = Math.min(16, Math.log2(78271.5 * cos * 1.5 / cell));  // 78271.5 m a pixel at zoom 0
+      }
+    }
+    showPictures();
+    if (stamp === shadeStamp) {
       const sun = SunCalc.getPosition(new Date(departure()), center[1], center[0]);
       $('solarLabel').textContent = out.night ? 'The sun is below the horizon' : `Sun ${Math.round(sun.altitude * 180 / Math.PI)}° above the horizon`;
       $('treeStatus').textContent = season === 'winter' ? 'Leaf-off: trees are not counted in winter' :
@@ -438,9 +485,28 @@ async function refreshShade() {
   } catch (error) {
     problem('Shade could not be computed: ' + error.message);
   } finally {
-    shadeBusy = false;
-    if (shadeAgain) { shadeAgain = false; refreshShade(); }
+    pic.busy = false;
+    if (pic.again) { pic.again = false; paintShade(kind); }
   }
+}
+// The time, the trees or the colors changed: repaint what is on screen now (the other picture
+// is repainted when the map is zoomed to it).
+function refreshShade() {
+  if (!ready) return Promise.resolve();
+  shadeStamp++;
+  return paintShade(zoomedIn() ? 'detail' : 'base');
+}
+// The map moved: a close-up for the new view, or the whole area when zoomed out.
+function shadeForView() {
+  if (!ready) return;
+  const d = pictures.detail, v = viewBounds();
+  if (zoomedIn()) {
+    // A new close-up when the time changed, the view left the last one, or it is much sharper now.
+    const tooWide = d.frame && (d.frame[2] - d.frame[0]) > 3 * (v[2] - v[0]);
+    if (d.stamp !== shadeStamp || (d.frame ? !covers(d.frame, v) || tooWide : false)) paintShade('detail');
+    else if (!d.frame && pictures.base.stamp !== shadeStamp) paintShade('base');
+  } else if (pictures.base.stamp !== shadeStamp) paintShade('base');
+  showPictures();
 }
 
 // ---------- routes ----------
@@ -532,7 +598,7 @@ function card(key, title, tag) {
   const share = winter ? r.exposure / r.length : 1 - r.exposure / r.length;
   return `<button type="button" class="route-card ${key === 'fast' ? 'direct' : key === 'mid' ? 'mid' : ''}" data-route="${key}" aria-pressed="${key === selected}">
     <div class="card-title"><span><i style="background:${key === 'fast' ? 'var(--route-short)' : key === 'mid' ? 'var(--ink-2)' : 'var(--route-better)'}"></i>${title}</span><small>${tag}</small></div>
-    <div class="route-stats"><strong>${Math.round(r.minutes)} min</strong><span>${distance(r.length)}</span></div>
+    <div class="route-stats"><strong>${r.minutes < 20 ? r.minutes.toFixed(1) : Math.round(r.minutes)} min</strong><span>${distance(r.length)}</span></div>
     ${profile(r)}
     <div class="card-foot"><span>${minutes(r.sunMinutes)} in direct sun</span><span>${Math.round(share * 100)}% ${winter ? 'sun' : 'shade'}</span></div>
   </button>`;

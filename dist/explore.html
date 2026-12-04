@@ -44,7 +44,10 @@ main{max-width:1240px;padding-bottom:48px}
 .credits a{color:var(--ink)}
 footer{align-items:flex-start}
 @media (prefers-reduced-motion:reduce){.frame,.frame img,.frame .zones{transition:none}}
-@media (hover:none){.frame .zones{opacity:1;transform:none}}
+/* Touch screens: the areas are listed under the picture, so no overlay; phones get two columns. */
+@media (hover:none){.frame .zones{display:none}.city:hover .frame{transform:none}}
+@media (max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.name{font-size:14.5px;margin-top:9px}
+.tag{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 </style>
 </head>
 <body>
