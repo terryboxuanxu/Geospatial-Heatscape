@@ -22,7 +22,9 @@ jobs:
           python-version: "3.12"
       - run: pip install shapely requests
       - run: python -u python/add_landmarks.py ${{ github.event.inputs.cities }}
+        timeout-minutes: 90
       - name: Commit generated files
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
