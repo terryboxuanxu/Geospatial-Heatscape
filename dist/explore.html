@@ -82,7 +82,10 @@ async function build() {
     link.setAttribute('aria-label', 'Open ' + city.name + ' walking map' + (zones ? '. Covers ' + zones : ''));
     link.innerHTML = '<div class="frame"><img alt="" loading="lazy" decoding="async"><div class="zones"></div></div><div class="name"><span></span></div><div class="tag"></div>';
     const img = link.querySelector('img');
-    img.src = 'thumbs/' + slug + '.jpg?v=' + ((scenes[slug] || {}).date || 'nasa');
+    const v = '?v=' + ((scenes[slug] || {}).date || 'nasa');
+    img.sizes = '(max-width: 560px) 46vw, 280px';
+    img.srcset = `thumbs/${slug}-400.jpg${v} 400w, thumbs/${slug}.jpg${v} 800w`;
+    img.src = 'thumbs/' + slug + '.jpg' + v;
     img.onerror = () => img.remove();
     link.querySelector('.zones').textContent = zones || city.areaName || '';
     link.querySelector('.name span').textContent = city.name;
