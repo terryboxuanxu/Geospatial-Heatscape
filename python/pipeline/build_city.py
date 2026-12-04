@@ -49,7 +49,7 @@ def main(slug):
         lidar_summary = [{"error": traceback.format_exc().splitlines()[-1]}]
     model_summary = heights_ml.fill(footprints, local)
     sources = Counter(b["source"] for b in footprints)
-    search, pause = places.collect(nodes, ways, reach_ll, edges, names)
+    search, pause = places.collect(nodes, ways, reach_ll, edges, names, relations)
 
     west, south, east, north = reach_ll.bounds
     lidar_url = next((s.get("source") for s in lidar_summary if s.get("source")), None)
