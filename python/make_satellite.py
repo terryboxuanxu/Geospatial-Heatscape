@@ -183,6 +183,8 @@ def main():
         image = fill_flat(fill_nodata(image))
         image = ImageEnhance.Contrast(image).enhance(1.05)
         image.save(OUT / f"{slug}.jpg", quality=82, optimize=True, progressive=True)
+        # Phones show two small cards a row: a 400 px copy is a quarter of the download.
+        image.resize((400, 400), Image.LANCZOS).save(OUT / f"{slug}-400.jpg", quality=80, optimize=True, progressive=True)
         scenes[slug] = {"date": stamp}
         print(slug, "ok")
     (OUT / "credits.json").write_text(json.dumps({"source": "USDA NAIP via USGS The National Map", "scenes": scenes}, indent=1))
