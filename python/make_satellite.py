@@ -92,10 +92,13 @@ def fill_nodata(image):
     return smooth_fill(filled, image, mask)
 
 
+RECTANGLE = 0.8
+
+
 def fill_flat(image):
     """Some NAIP tiles over open water are one flat colour that does not match the next tile
-    (a dark square in Lake Michigan). Large texture-free patches touching the frame edge are
-    blended into the water around them."""
+    (a dark square in Lake Michigan). A large texture-free patch that touches the frame edge
+    and is close to a rectangle (a tile, not a shoreline) is blended into the water around it."""
     g = np.asarray(image.convert("L"), dtype=float)
 
     def box(a, r):
@@ -104,7 +107,7 @@ def fill_flat(image):
         return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / (k * k)
 
     mean = box(g, 5)
-    flat = np.sqrt(np.clip(box(g * g, 5) - mean * mean, 0, None)) < 1.0
+    flat = np.sqrt(np.clip(box(g * g, 5) - mean * mean, 0, None)) < 0.6
     mask = Image.fromarray((flat * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9))
     m = np.asarray(mask) > 0
     edge = np.zeros_like(m)
@@ -126,6 +129,10 @@ def fill_flat(image):
     inner = np.asarray(mask) > 0
     ring = (np.asarray(mask.filter(ImageFilter.MaxFilter(31))) > 0) & ~inner
     colour = tuple(int(v) for v in np.median(np.asarray(image)[ring], axis=0))
+    rows, cols = np.nonzero(keep)
+    fill_ratio = keep.sum() / ((rows.max() - rows.min() + 1) * (cols.max() - cols.min() + 1))
+    if fill_ratio < RECTANGLE:  # open water along a natural shore, not a tile with straight seams
+        return image
     filled = image.copy()
     filled.paste(colour, mask=mask)
     return smooth_fill(filled, image, mask)
