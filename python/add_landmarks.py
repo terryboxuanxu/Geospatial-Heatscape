@@ -47,11 +47,11 @@ def query(bbox):
         parts.append(f'relation["name"]["{key}"~"{pattern}"]({box});')
         if key != "building":
             parts.append(f'way["name"]["{key}"~"{pattern}"]({box});')
-    q = f"[out:json][timeout:180];({''.join(parts)});out center tags;"
-    for attempt in range(3):
+    q = f"[out:json][timeout:110];({''.join(parts)});out center tags;"
+    for attempt in range(2):
         for url in OVERPASS:
             try:
-                r = requests.post(url, data={"data": q}, headers=HEADERS, timeout=200)
+                r = requests.post(url, data={"data": q}, headers=HEADERS, timeout=120)
                 r.raise_for_status()
                 return r.json().get("elements", [])
             except (requests.RequestException, ValueError) as error:
@@ -100,12 +100,15 @@ def main(slugs):
             if any(near(point, q) for q in by_name.get(name.lower(), [])):
                 continue
             by_name.setdefault(name.lower(), []).append(point)
-            added.append([name, kind_label(tags), point[0], point[1], tags.get("addr:street", "")])
+            landmark = any(k in tags for k in ("tourism", "historic", "railway", "public_transport")) or "leisure" in tags
+            added.append(([name, kind_label(tags), point[0], point[1], tags.get("addr:street", "")], landmark))
         if not added:
             print(slug, "nothing new", flush=True)
             continue
-        added.sort(key=lambda p: p[0].lower())
-        places = added + places  # landmarks first in ties
+        added.sort(key=lambda p: p[0][0].lower())
+        # Parks, stations and sights first in ties; named buildings after the existing places.
+        places = [p for p, top in added if top] + places + [p for p, top in added if not top]
+        added = [p for p, top in added if top] + [p for p, top in added if not top]
         path.write_text("window.PLACES=" + json.dumps(places, separators=(",", ":"), ensure_ascii=False) + ";", encoding="utf-8")
         print(slug, f"+{len(added)} landmarks:", ", ".join(p[0] for p in added[:12]), flush=True)
         time.sleep(3)
