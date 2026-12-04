@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="vendor/maplibre-gl.css?v=33256dd">
 <link rel="stylesheet" href="heatscape.css?v=33256dd">
 <style>
-:root{--ink:#254b3e;--muted:#5d6b5f;--paper:#f5f4ed;--line:#dce1d5;--orange:#b96c44;--glass:rgba(252,252,247,.5)}
+:root{--ink:#254b3e;--muted:#5d6b5f;--paper:#f5f4ed;--line:#dce1d5;--orange:#b96c44;--glass:rgba(252,252,247,.74)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 html,body{margin:0;height:100%;background:#1f382f;color:var(--ink);font:14px 'DM Sans',Arial,sans-serif}
@@ -49,13 +49,13 @@ body[data-season="winter"] .hero::before{background:linear-gradient(90deg,rgba(1
 .glass-panel{width:min(720px,100%);text-align:left;padding:56px 48px;border:1px solid rgba(255,255,255,.55);border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(120%);backdrop-filter:blur(18px) saturate(120%);box-shadow:0 20px 60px #1f382f33}
 .glass-panel .eyebrow{color:var(--orange);font-size:12px;letter-spacing:2.4px}
 .glass-panel h2{font:600 clamp(26px,3vw,36px)/1.2 Manrope,Arial;letter-spacing:-1px;margin:14px 0 16px;color:var(--ink)}
-.glass-panel p{font-size:16px;line-height:1.7;color:var(--muted);margin:0 0 30px;max-width:52ch}
+.glass-panel p{font-size:16px;line-height:1.7;color:#46524a;margin:0 0 30px;max-width:52ch}
 .points{list-style:none;padding:0;margin:0 0 36px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:left}
 .points li{border-top:2px solid var(--orange);padding-top:10px}
 .points b{display:block;font:700 13px Manrope,Arial;color:var(--ink);margin-bottom:4px}
-.points span{font-size:12px;line-height:1.5;color:var(--muted)}
+.points span{font-size:12px;line-height:1.5;color:#46524a}
 body[data-season="winter"] .points li{border-color:#567089}
-@media(max-width:620px){.points{grid-template-columns:1fr}.glass-panel{padding:40px 24px}}
+@media(max-width:620px){.points{grid-template-columns:1fr}.glass-panel{padding:40px 24px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
 .explore{display:inline-flex;align-items:center;gap:14px;padding:16px 30px;border-radius:9px;background:#2e5543;color:#fff;text-decoration:none;font:600 15px Manrope,Arial;box-shadow:0 6px 18px #2e554340}
 .explore:hover{background:#244637}
 .explore span{font-size:18px}
@@ -72,7 +72,8 @@ body[data-season="summer"] .explore:hover{background:#7e5841}
 body[data-season="winter"] .tint{background:#3f6f9e}
 body[data-season="winter"] .shade-veil{background:linear-gradient(180deg,rgba(48,79,112,.4),rgba(48,79,112,.16) 60%,rgba(25,45,70,.45))}
 body[data-season="winter"] .eyebrow{color:#cfe0f2}
-body[data-season="winter"] .glass-panel{background:rgba(246,250,255,.5)}
+body[data-season="winter"] .glass-panel{background:rgba(246,250,255,.74)}
+body[data-season="winter"] .glass-panel p,body[data-season="winter"] .points span{color:#3d5269}
 body[data-season="winter"] .glass-panel .eyebrow{color:#567089}
 body[data-season="winter"] .glass-panel h2{color:#253f5a}
 body[data-season="winter"] .explore{background:#304f70;box-shadow:0 6px 18px #304f7040}
@@ -148,8 +149,9 @@ const fitUS = () => {
 map.on('resize', fitUS);
 map.on('load', () => {
   map.resize(); fitUS();
-  // D3: a very slow eastward drift; off for visitors who prefer reduced motion.
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // D3: a very slow eastward drift; off for visitors who prefer reduced motion, and on
+  // phones (a map animating behind a blurred panel costs battery and scrolls less smoothly).
+  const still = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px)');
   let drifting = false, dir = 1;
   const home = map.getCenter();
   const drift = () => {

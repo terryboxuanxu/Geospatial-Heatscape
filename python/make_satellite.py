@@ -57,8 +57,22 @@ def fill_nodata(image):
     median colour of the nearby water so the frame stays clean."""
     px = image.load()
     w, h = image.size
-    empty = [(x, y) for y in range(h) for x in range(w) if sum(px[x, y]) < 30]
-    if not empty:
+    # Missing pixels reach the frame edge; dark building shadows downtown do not (filling
+    # those smeared Seattle's skyline), so only black regions connected to the edge count.
+    dark = lambda x, y: sum(px[x, y]) < 30
+    seen = set()
+    stack = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+    stack = [p for p in stack if dark(*p)]
+    while stack:
+        x, y = stack.pop()
+        if (x, y) in seen:
+            continue
+        seen.add((x, y))
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= q[0] < w and 0 <= q[1] < h and q not in seen and dark(*q):
+                stack.append(q)
+    empty = list(seen)
+    if len(empty) < 400:  # a few dark pixels at the edge are not a gap
         return image
     mask = Image.new("L", image.size, 0)
     mp = mask.load()
@@ -74,8 +88,17 @@ def fill_nodata(image):
     colour = tuple(sorted(c[i] for c in edge)[len(edge) // 2] for i in range(3))
     filled = image.copy()
     filled.paste(colour, mask=mask)
-    soft = mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(8))
-    return Image.composite(filled.filter(ImageFilter.GaussianBlur(6)), image, soft)
+    return smooth_fill(filled, image, mask)
+
+
+def smooth_fill(filled, image, mask, rounds=60):
+    """Grow the surrounding water into the masked block: blur, keep the real pixels, repeat.
+    The block ends as a smooth blend of the colours around it instead of one flat patch."""
+    for k in range(rounds):
+        blurred = filled.filter(ImageFilter.GaussianBlur(24 if k < rounds // 2 else 6))
+        filled = Image.composite(blurred, image, mask)
+    soft = mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(6))
+    return Image.composite(filled, image, soft)
 
 
 def main():

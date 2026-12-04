@@ -216,35 +216,43 @@ function create(data) {
   const gridBounds = [bx0 - 450, by0 - 450, bx1 + 450, by1 + 450];
 
   // ---- shade for one sun position ----
-  function shadeSlot(sun, withTrees, wantGeometry) {
+  // wantGeometry: 'picture' = only the map image (no street numbers), the quick answer for
+  // the map; `view` is the picture's frame (the whole area, or a close-up from viewFor).
+  function shadeSlot(sun, withTrees, wantGeometry, view = display) {
     const n = edges.length;
     const left = new Float32Array(n), right = new Float32Array(n);
-    const asRaster = wantGeometry === 'raster' && display;
-    const picture = asRaster ? new Raster(display.frame, display.cell) : null;
+    const pictureOnly = wantGeometry === 'picture' && view;
+    const asRaster = (wantGeometry === 'raster' || wantGeometry === 'picture') && view;
+    const picture = asRaster ? new Raster(view.frame, view.cell) : null;
+    // Objects whose shadow cannot reach the picture are skipped when only the picture is wanted.
+    const [fx0, fy0, fx1, fy1] = asRaster ? view.frame : [0, 0, 0, 0];
+    const far = ring => ring[0][0] < fx0 - 450 || ring[0][0] > fx1 + 450 || ring[0][1] < fy0 - 450 || ring[0][1] > fy1 + 450;
     const geometry = wantGeometry && !asRaster ? {buildings: [], trees: []} : null;
-    if (sun.altitude <= 0) return {left, right, night: true, geometry: asRaster ? finishRaster(picture, false) : geometry};
-    const grid = new Grid(gridBounds);
+    if (sun.altitude <= 0) return {left, right, night: true, geometry: asRaster ? finishRaster(picture, false, view) : geometry};
+    const grid = pictureOnly ? null : new Grid(gridBounds);
     const reach = h => Math.min(400, h / Math.tan(Math.max(sun.altitude, .02)));
     const dx = Math.sin(sun.azimuth), dy = Math.cos(sun.azimuth); // SunCalc: shadows fall along (+sin, +cos)
     const sweep = (list, sink) => {
       for (const {ring, h, convex} of list) {
+        if (pictureOnly && far(ring)) continue;
         const len = reach(h), ox = dx * len, oy = dy * len;
         const moved = ring.map(([x, y]) => [x + ox, y + oy]);
         const swept = hull(ring.concat(moved));
-        if (convex) grid.fillPolygon(swept);
-        else {
+        if (grid && convex) grid.fillPolygon(swept);
+        else if (grid) {
           grid.fillPolygon(ring);
           grid.fillPolygon(moved);
           for (let i = 0; i < ring.length - 1; i++) grid.fillPolygon([ring[i], ring[i + 1], moved[i + 1], moved[i], ring[i]]);
         }
         if (sink) sink.push({type: 'Feature', properties: {}, geometry: {type: 'Polygon', coordinates: [swept.map(ll)]}});
-        if (picture && inFrame(swept)) picture.fill([swept], paint);
+        if (picture && inFrame(swept, view.frame)) picture.fill([swept], paint);
       }
     };
     let paint = 1;
     if (withTrees) sweep(trees, geometry && geometry.trees);
     paint = 2;
     sweep(buildings, geometry && geometry.buildings);
+    if (pictureOnly) return {left: null, right: null, night: false, geometry: finishRaster(picture, true, view)};
     for (const e of edges) {
       const k = Math.max(1, Math.ceil(e.length / SAMPLE_M));
       let sl = 0, sr = 0;
@@ -257,42 +265,67 @@ function create(data) {
       left[e.id] = sl / k;
       right[e.id] = sr / k;
     }
-    return {left, right, night: false, geometry: asRaster ? finishRaster(picture, true) : geometry};
+    return {left, right, night: false, geometry: asRaster ? finishRaster(picture, true, view) : geometry};
   }
 
-  // ---- map picture (set once per city with the area to show) ----
-  let display = null;
-  const inFrame = ring => {
-    const [x0, y0, x1, y1] = display.frame;
+  // ---- map pictures: the whole area (set once per city) and close-ups ----
+  let display = null, areaXY = null, lastView = null;
+  const inFrame = (ring, [x0, y0, x1, y1]) => {
     for (const [x, y] of ring) if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return true;
-    return false;
+    // A large shape can cover the frame with no corner inside it: test its bounding box.
+    let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+    for (const [x, y] of ring) { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; }
+    return a <= x1 && c >= x0 && b <= y1 && d >= y0;
   };
-  function setDisplayArea(polygons) {
-    // polygons: [[outerRing, ...holes], ...] in lon/lat
-    const rings = polygons.flat().map(r => r.map(([lon, lat]) => xy([lon, lat])));
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const r of rings) for (const [x, y] of r) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
-    const cell = Math.max(2, Math.ceil(Math.max(x1 - x0, y1 - y0) / 4000));  // at most 4000 px: phone GPU limit
-    const frame = [x0 - cell, y0 - cell, x1 + cell, y1 + cell];
-    const mask = new Raster(frame, cell);
-    mask.fill(rings, 1);
-    display = {frame, cell};
-    const crowns = new Raster(frame, cell);
-    for (const t of trees) if (inFrame(t.ring)) crowns.fill([t.ring], 1);
-    Object.assign(display, {mask: mask.data, crowns: crowns.data});
+  // A picture frame: the area mask and the tree crowns at the frame's resolution.
+  function makeView(frame, cell) {
+    const mask = new Raster(frame, cell), crowns = new Raster(frame, cell);
+    mask.fill(areaXY, 1);
+    for (const t of trees) if (inFrame(t.ring, frame)) crowns.fill([t.ring], 1);
     const [w, n] = ll([frame[0], frame[3]]), [e, s] = ll([frame[2], frame[1]]);
-    display.corners = [[w, n], [e, n], [e, s], [w, s]];
-    display.w = mask.w; display.h = mask.h;
-    return {width: mask.w, height: mask.h, cell};
+    return {frame, cell, mask: mask.data, crowns: crowns.data, w: mask.w, h: mask.h,
+            corners: [[w, n], [e, n], [e, s], [w, s]]};
   }
-  function finishRaster(picture, day) {
-    const {mask, crowns} = display, data = picture.data;
+  function setDisplayArea(polygons, maxPixels = 4000) {
+    // polygons: [[outerRing, ...holes], ...] in lon/lat
+    areaXY = polygons.flat().map(r => r.map(([lon, lat]) => xy([lon, lat])));
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const r of areaXY) for (const [x, y] of r) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+    // At most 4000 px a side (phone GPUs stop at 4096); the page asks for less on phones to save memory.
+    const cell = Math.max(2, Math.ceil(Math.max(x1 - x0, y1 - y0) / maxPixels));
+    display = makeView([x0 - cell, y0 - cell, x1 + cell, y1 + cell], cell);
+    lastView = null;
+    return {width: display.w, height: display.h, cell};
+  }
+  // A close-up frame for the map view [west, south, east, north] at up to `pixels` a side and
+  // at least 1 m a pixel; null when the whole-area picture is already as sharp.
+  function viewFor(bounds, pixels = 2048) {
+    if (!display) return null;
+    const [a, b] = xy([bounds[0], bounds[1]]), [c, d] = xy([bounds[2], bounds[3]]);
+    const f = display.frame, pad = .15 * Math.max(c - a, d - b);
+    const frame = [Math.max(f[0], a - pad), Math.max(f[1], b - pad), Math.min(f[2], c + pad), Math.min(f[3], d + pad)];
+    if (frame[0] >= frame[2] || frame[1] >= frame[3]) return null;
+    const cell = Math.max(1, Math.ceil(Math.max(frame[2] - frame[0], frame[3] - frame[1]) / pixels * 2) / 2);
+    if (cell > display.cell * .7) return null;
+    const key = frame.map(v => Math.round(v)).join() + '|' + cell;
+    if (!lastView || lastView.key !== key) lastView = Object.assign(makeView(frame, cell), {key});
+    return lastView;
+  }
+  // Is a lon/lat point inside the shown area? One lookup in the area mask.
+  function inArea(lon, lat) {
+    if (!display) return true;
+    const [x, y] = xy([lon, lat]);
+    const c = Math.floor((x - display.frame[0]) / display.cell), r = Math.floor((display.frame[3] - y) / display.cell);
+    return c >= 0 && r >= 0 && c < display.w && r < display.h && display.mask[r * display.w + c] === 1;
+  }
+  function finishRaster(picture, day, view) {
+    const {mask, crowns} = view, data = picture.data;
     for (let i = 0; i < data.length; i++) {
       if (!mask[i]) data[i] = 0;
       else if (crowns[i]) data[i] = 3;
       else if (!day) data[i] = 0;
     }
-    return {raster: {width: picture.w, height: picture.h, data, corners: display.corners}};
+    return {raster: {width: picture.w, height: picture.h, data, corners: view.corners}};
   }
 
   // ---- routing ----
@@ -451,7 +484,7 @@ const slotFor = (slots, meters) => slots(Math.min(7, Math.floor(meters / WALK_M_
   }
 
   return {shadeSlot, routes, snap, exposureOf, edges, componentSize: largest.size,
-          treeCount: trees.length, buildingCount: buildings.length, ll, xy, setDisplayArea};
+          treeCount: trees.length, buildingCount: buildings.length, ll, xy, setDisplayArea, inArea, viewFor};
 }
 
 root.HeatEngine = {create, unpack, WALK_M_PER_MIN, SLOT_MIN, hull, Grid};
