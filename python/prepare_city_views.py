@@ -342,10 +342,10 @@ def main():
             wet = water(CITIES[key][0], {t["county"] for t in pool}, forward)
             if wet is not None:
                 final = final.difference(wet).buffer(0)
-                # A clean shoreline: slips between piers and other inlets under ~100 m wide are
+                # A clean shoreline: slips between piers and other inlets under ~150 m wide are
                 # closed (a ragged dashed edge along the water is hard to read), small ponds and
                 # fountains (under 1 ha) stay part of the area, and slivers under 10 ha are dropped.
-                final = final.buffer(50, quad_segs=4, join_style=2).buffer(-50, quad_segs=4, join_style=2).buffer(0)
+                final = final.buffer(75, quad_segs=4, join_style=2).buffer(-75, quad_segs=4, join_style=2).buffer(0)
             final = fill_small_holes(final, 10_000)
             final = unary_union([p for p in getattr(final, "geoms", [final]) if p.area > 100_000])
             # List only zones that really ended up inside the area (a zone across a wide river is lost).

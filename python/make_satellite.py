@@ -11,6 +11,7 @@ import math
 import time
 from pathlib import Path
 
+import numpy as np
 import requests
 from PIL import Image, ImageEnhance, ImageFilter, ImageStat
 
@@ -91,6 +92,45 @@ def fill_nodata(image):
     return smooth_fill(filled, image, mask)
 
 
+def fill_flat(image):
+    """Some NAIP tiles over open water are one flat colour that does not match the next tile
+    (a dark square in Lake Michigan). Large texture-free patches touching the frame edge are
+    blended into the water around them."""
+    g = np.asarray(image.convert("L"), dtype=float)
+
+    def box(a, r):
+        k = 2 * r + 1
+        c = np.cumsum(np.cumsum(np.pad(a, ((r + 1, r), (r + 1, r)), mode="edge"), 0), 1)
+        return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / (k * k)
+
+    mean = box(g, 5)
+    flat = np.sqrt(np.clip(box(g * g, 5) - mean * mean, 0, None)) < 1.0
+    mask = Image.fromarray((flat * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9))
+    m = np.asarray(mask) > 0
+    edge = np.zeros_like(m)
+    edge[0, :] = m[0, :]; edge[-1, :] = m[-1, :]; edge[:, 0] = m[:, 0]; edge[:, -1] = m[:, -1]
+    if m.sum() < 1500 or not edge.any():
+        return image
+    # Keep only flat regions connected to the frame edge.
+    keep = edge.copy()
+    while True:
+        grown = keep.copy()
+        grown[1:, :] |= keep[:-1, :]; grown[:-1, :] |= keep[1:, :]; grown[:, 1:] |= keep[:, :-1]; grown[:, :-1] |= keep[:, 1:]
+        grown &= m
+        if (grown == keep).all():
+            break
+        keep = grown
+    if keep.sum() < 1500:
+        return image
+    mask = Image.fromarray((keep * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(27))  # and the seam around it
+    inner = np.asarray(mask) > 0
+    ring = (np.asarray(mask.filter(ImageFilter.MaxFilter(31))) > 0) & ~inner
+    colour = tuple(int(v) for v in np.median(np.asarray(image)[ring], axis=0))
+    filled = image.copy()
+    filled.paste(colour, mask=mask)
+    return smooth_fill(filled, image, mask)
+
+
 def smooth_fill(filled, image, mask, rounds=60):
     """Grow the surrounding water into the masked block: blur, keep the real pixels, repeat.
     The block ends as a smooth blend of the colours around it instead of one flat patch."""
@@ -133,7 +173,7 @@ def main():
             print(slug, "no imagery")
             missing.append(slug)
             continue
-        image = fill_nodata(image)
+        image = fill_flat(fill_nodata(image))
         image = ImageEnhance.Contrast(image).enhance(1.05)
         image.save(OUT / f"{slug}.jpg", quality=82, optimize=True, progressive=True)
         scenes[slug] = {"date": stamp}
