@@ -3,7 +3,8 @@
 Imagery: USDA National Agriculture Imagery Program (NAIP), about 0.6 m per pixel,
 public domain, served by the USGS National Map. The frame is the square around the
 city's own area (the land polygon in dist/cities/<slug>.geojson) with a small margin,
-so the picture shows exactly what the map covers; no outline is drawn. Output:
+so the picture shows exactly what the map covers. The square (Web Mercator metres) is
+saved in credits.json so the explore page can draw the area's outline on top. Output:
 dist/thumbs/<slug>.jpg (800 px). Run on GitHub Actions; needs requests and Pillow."""
 import io
 import json
@@ -172,7 +173,7 @@ def main():
                 continue
             gaps = nodata_share(image)
             if best is None or gaps < best[0]:
-                best = (gaps, image)
+                best = (gaps, image, (cx - half, cy - half, cx + half, cy + half))
             if gaps < 0.002:
                 break
         image = best[1] if best else None
@@ -185,7 +186,7 @@ def main():
         image.save(OUT / f"{slug}.jpg", quality=82, optimize=True, progressive=True)
         # Phones show two small cards a row: a 400 px copy is a quarter of the download.
         image.resize((400, 400), Image.LANCZOS).save(OUT / f"{slug}-400.jpg", quality=80, optimize=True, progressive=True)
-        scenes[slug] = {"date": stamp}
+        scenes[slug] = {"date": stamp, "frame": [round(v, 1) for v in best[2]]}
         print(slug, "ok")
     (OUT / "credits.json").write_text(json.dumps({"source": "USDA NAIP via USGS The National Map", "scenes": scenes}, indent=1))
     if missing:

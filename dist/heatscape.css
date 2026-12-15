@@ -321,3 +321,96 @@ dialog h3 { font-size: 14.5px; margin: 22px 0 4px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Map page: full-screen map, floating panels ----------
+ * body.app (shade.html). The map fills the window under the header; the route panel floats
+ * on the left (desktop) or becomes a pull-up sheet (phone); the time controls float at the
+ * bottom (desktop) or top (phone) of the map. */
+body.app { height: 100%; overflow: hidden; }
+body.app main { position: fixed; inset: var(--header-h) 0 0 0; max-width: none; margin: 0; padding: 0; }
+body.app .workspace { position: absolute; inset: 0; display: block; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; background: #ecebe6; }
+body.app .map-panel, body.app .map-stage { position: absolute; inset: 0; height: auto; }
+body.app .float, body.app aside, body.app .time-card {
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%);
+  border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 2px 6px rgba(20, 35, 30, .06), 0 16px 40px rgba(20, 35, 30, .12);
+}
+body.app aside { position: absolute; z-index: 6; top: 16px; left: 16px; width: 372px; max-height: calc(100% - 32px); overflow: auto; overscroll-behavior: contain; padding: 20px 22px 22px; border-right: 1px solid var(--line); scrollbar-width: thin; }
+.sheet-handle { display: none; }
+.panel-head { margin-bottom: 18px; }
+.panel-head .eyebrow { display: flex; flex-wrap: wrap; gap: 0 6px; }
+.panel-head .eyebrow .mode { color: var(--muted); }
+.panel-head .eyebrow .mode::before { content: '·'; margin-right: 6px; color: var(--accent); }
+.panel-head h1 { font-size: 26px; letter-spacing: -.8px; margin: 6px 0 6px; }
+.panel-head .coverage { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.panel-head .model-note { margin: 10px 0 0; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--notice-bg); color: var(--notice-ink); font-size: 11.5px; line-height: 1.5; }
+.panel-head .model-note button { border: 0; background: none; padding: 0; color: inherit; font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Time controls: one floating card along the bottom of the map. */
+body.app .time-card { position: absolute; z-index: 4; left: 404px; right: 16px; bottom: 16px; max-width: 860px; padding: 4px 0 2px; }
+body.app .sun-controls { border-top: 0; padding: 10px 18px 6px; }
+body.app .tree-controls { padding: 0 18px 10px; }
+body.app .time-card .solar { position: absolute; right: 18px; bottom: 10px; font-size: 11px; color: var(--muted); }
+body.app .map-legend { left: 404px; top: 16px; }
+body.app .map-buttons { top: 92px; right: 12px; }
+body.app .maplibregl-ctrl-top-right { top: 8px; right: 2px; }
+/* Keep the scale and attribution clear of the floating cards. */
+body.app .maplibregl-ctrl-bottom-left { left: 392px; bottom: 112px; }
+body.app .maplibregl-ctrl-bottom-right { bottom: 112px; }
+
+/* Loading: a small status pill instead of a veil, so the map is usable at once. */
+body.app .map-loading { inset: auto; top: 16px; left: 50%; transform: translateX(calc(-50% + 194px)); background: none; place-items: initial; pointer-events: none; }
+body.app .map-loading .box { width: auto; min-width: 250px; padding: 10px 14px; border-radius: 999px; display: flex; align-items: center; gap: 10px; font-size: 12px; }
+body.app .map-loading .box > b { display: none; }
+body.app .map-loading ol { margin: 0; }
+body.app .map-loading li:not(.active) { display: none; }
+body.app .map-loading .bar { margin: 0; width: 70px; flex: none; }
+body.app #mapError { left: 404px; top: 64px; right: 60px; }
+
+@media (max-width: 1100px) {
+  body.app aside { width: 330px; }
+  body.app .time-card, body.app .map-legend, body.app #mapError { left: 362px; }
+  body.app .maplibregl-ctrl-bottom-left { left: 350px; }
+  body.app .map-loading { transform: translateX(calc(-50% + 173px)); }
+  body.app .date-field { padding-left: 12px; }
+}
+
+/* Phone: map full screen, time bar on top, route panel as a pull-up sheet. */
+@media (max-width: 760px) {
+  body.app { --sheet-peek: 44vh; }
+  body.app aside { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: var(--sheet-peek); border-radius: 18px 18px 0 0; border-width: 1px 0 0; padding: 0 18px calc(18px + env(safe-area-inset-bottom)); transition: max-height .28s cubic-bezier(.2, .8, .2, 1); }
+  body.app.sheet-open aside { max-height: calc(100% - 12px); }
+  .sheet-handle { display: grid; place-items: center; position: sticky; top: 0; z-index: 2; width: calc(100% + 36px); margin: 0 -18px 6px; height: 26px; border: 0; padding: 0; background: inherit; border-radius: 18px 18px 0 0; }
+  .sheet-handle i { width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
+  body.app .panel-head { margin-bottom: 12px; }
+  body.app .panel-head h1 { font-size: 21px; margin: 4px 0; }
+  body.app .panel-head .coverage { display: none; }
+  body.app .panel-head .model-note { margin-top: 6px; padding: 6px 9px; font-size: 11px; }
+  body.app .time-card { left: 8px; right: 8px; top: 8px; bottom: auto; max-width: none; border-radius: 14px; padding: 0; }
+  body.app .sun-controls { flex-wrap: nowrap; gap: 10px; padding: 8px 12px 2px; }
+  body.app .sun-title { gap: 8px; }
+  body.app .sun-icon { display: none; }
+  body.app .sun-title .eyebrow { display: none; }
+  body.app .sun-title strong { font-size: 16px; margin: 0; }
+  body.app .timeline { order: 0; flex-basis: auto; }
+  body.app .timeline .range-ends { display: none; }
+  body.app .timeline input { margin: 6px 0; }
+  body.app .date-field { margin: 0; }
+  body.app .date-field label { display: none; }
+  body.app .date-field input { margin: 0; max-width: 112px; font-size: 12px; }
+  body.app .tree-controls { padding: 0 12px 8px; gap: 4px 12px; }
+  body.app .tree-controls label { font-size: 11.5px; }
+  body.app .tree-controls #treeStatus, body.app .time-card .solar { display: none; }
+  body.app .map-legend { left: 8px; top: 92px; font-size: 11px; }
+  body.app #mapError { left: 8px; right: 8px; top: 92px; }
+  body.app .maplibregl-ctrl-top-right { display: none; }
+  body.app .map-buttons { top: 92px; right: 8px; bottom: auto; }
+  body.app .maplibregl-ctrl-bottom-left, body.app .maplibregl-ctrl-bottom-right { bottom: calc(var(--sheet-peek) + 4px); left: 0; }
+  body.app .map-loading { top: 96px; transform: translateX(-50%); }
+  body.app .map-loading .box { min-width: 0; }
+}
+@media (min-width: 761px) {
+  .panel-head .eyebrow .mode { flex-basis: 100%; margin-top: 2px; }
+  .panel-head .eyebrow .mode::before { content: none; }
+}

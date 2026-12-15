@@ -100,6 +100,45 @@ function inArea(p) {
   return areaRings.some(r => r.some(q => Math.hypot((q[0] - p[0]) * kx, (q[1] - p[1]) * 110540) < 120));
 }
 
+
+// ---------- floating panels ----------
+// Padding that keeps fitted views clear of the route panel and the time card.
+function viewPad(base) {
+  const m = $('map').getBoundingClientRect(), pad = {top: base, bottom: base, left: base, right: base};
+  for (const el of [$('panel'), document.querySelector('.time-card')]) {
+    let r = el && el.getBoundingClientRect();
+    // Phone sheet: fit to its resting (peek) height, even while it is open or sliding.
+    if (el === $('panel') && narrow()) {
+      const peek = parseFloat(getComputedStyle(document.body).getPropertyValue('--sheet-peek')) * innerHeight / 100;
+      if (peek) r = {top: m.bottom - peek, bottom: m.bottom, left: m.left, right: m.right, width: m.width};
+    }
+    if (!r || !r.width || r.bottom <= m.top || r.top >= m.bottom) continue;
+    if (r.width < m.width * .6 && r.left - m.left < 60) pad.left = Math.max(pad.left, r.right - m.left + base);
+    else if (r.top - m.top > m.height * .3) pad.bottom = Math.max(pad.bottom, m.bottom - r.top + base);
+    else pad.top = Math.max(pad.top, r.bottom - m.top + base);
+  }
+  // Never leave less than ~120 px of map to fit into.
+  const fix = (a, b, size) => { const over = pad[a] + pad[b] - (size - 120); if (over > 0) { const k = (size - 120) / (pad[a] + pad[b]); pad[a] *= k; pad[b] *= k; } };
+  fix('top', 'bottom', m.height); fix('left', 'right', m.width);
+  return pad;
+}
+const narrow = () => matchMedia('(max-width: 760px)').matches;
+function sheet(open) {
+  document.body.classList.toggle('sheet-open', open);
+  $('sheetHandle').setAttribute('aria-expanded', String(open));
+  $('sheetHandle').setAttribute('aria-label', open ? 'Collapse the route panel' : 'Expand the route panel');
+}
+$('sheetHandle').onclick = () => sheet(!document.body.classList.contains('sheet-open'));
+for (const id of ['start', 'end']) $(id).addEventListener('focus', () => narrow() && sheet(true));
+// On a phone, show the result: drop the sheet back down and scroll it to the summary.
+new MutationObserver(() => {
+  if (!narrow() || !$('results').firstChild || !document.body.classList.contains('sheet-open')) return;
+  sheet(false);
+  requestAnimationFrame(() => $('panel').scrollTo({top: $('results').offsetTop - 30, behavior: 'smooth'}));
+  // The route was fitted while the sheet covered the map: fit it again once the sheet is down.
+  setTimeout(() => map && result && fitRoute(), 320);
+}).observe($('results'), {childList: true});
+
 // ---------- map ----------
 let map;
 try {
@@ -179,7 +218,7 @@ if (map) {
       useLocation(picking, `Pin at ${point[1].toFixed(5)}, ${point[0].toFixed(5)}`, point);
       stopPicking();
     });
-    map.fitBounds(cityBounds, {padding: 40, duration: 0});
+    map.fitBounds(cityBounds, {padding: viewPad(24), duration: 0});
     mapReady = true;
     paintColors();
     loading(dataReady ? 'stepShade' : 'stepData');
@@ -570,10 +609,10 @@ function clearRoute() {
   $('results').replaceChildren();
 }
 function fitRoute() {
-  if (!result) return map.fitBounds(cityBounds, {padding: 40, duration: 600});
+  if (!result) return map.fitBounds(cityBounds, {padding: viewPad(24), duration: 600});
   const box = new maplibregl.LngLatBounds();
   for (const key of ['fast', 'mid', 'best']) if (result[key]) result[key].coords.forEach(p => box.extend(p));
-  map.fitBounds(box, {padding: {top: 60, bottom: 80, left: 60, right: 60}, maxZoom: 17, duration: 700});
+  map.fitBounds(box, {padding: viewPad(50), maxZoom: 17, duration: 700});
 }
 
 // ---------- results (D10, U11, U12, U14, U15) ----------
@@ -740,6 +779,7 @@ for (const [id, key] of [['pickStart', 'start'], ['pickEnd', 'end']]) {
     picking = key;
     document.querySelectorAll('.pick-row button').forEach(b => b.classList.toggle('active', b.id === id));
     status(`Click inside the dashed area to choose your ${key === 'start' ? 'start' : 'destination'}.`);
+    if (narrow()) { sheet(false); $('panel').scrollTo({top: 0}); }
   };
 }
 for (const key of ['start', 'end']) {
@@ -801,7 +841,7 @@ $('time').addEventListener('change', () => calculate());
 $('date').addEventListener('change', () => { refreshShade(); calculate(); });
 $('treeShade').addEventListener('change', () => { refreshShade(); calculate(); });
 $('pauseToggle').addEventListener('change', updatePause);
-$('cityOverview').onclick = () => map && map.fitBounds(cityBounds, {padding: 40, duration: 600});
+$('cityOverview').onclick = () => map && map.fitBounds(cityBounds, {padding: viewPad(24), duration: 600});
 $('reset').onclick = () => map && fitRoute();
 function setUnits(next) {
   units = next;
