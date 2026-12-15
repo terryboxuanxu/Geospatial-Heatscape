@@ -414,3 +414,14 @@ body.app #mapError { left: 404px; top: 64px; right: 60px; }
   .panel-head .eyebrow .mode { flex-basis: 100%; margin-top: 2px; }
   .panel-head .eyebrow .mode::before { content: none; }
 }
+
+/* Season switch inside the map panel (the only place a season is chosen). */
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.title-row h1 { min-width: 0; }
+.panel-season { flex: none; }
+.panel-season button { padding: 6px 10px; }
+@media (max-width: 1100px) and (min-width: 761px) { .panel-season .label { display: none; } }
+@media (min-width: 761px) {
+  .title-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .panel-season { margin: 4px 0 2px; }
+}

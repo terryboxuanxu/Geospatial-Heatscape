@@ -1,15 +1,13 @@
 /* Shared behaviour for every HeatScape page:
- *  - the season (summer / winter) is stored in localStorage and applied to <body data-season>;
+ *  - the season (summer by default, winter via ?season=winter) is applied to <body data-season>;
  *    pages react through the "seasonchange" event (detail = 'summer' | 'winter');
  *  - the header city menu (#citySelect) lists every city in GDP order and opens its map.
  */
 (function () {
-  const KEY = 'heatscape-season';
-  const read = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
-  const write = value => { try { localStorage.setItem(KEY, value); } catch (e) { /* storage blocked */ } };
-  const month = new Date().getMonth() + 1;
+  // One season at a time, chosen on the city map; every visit starts in summer.
+  // ?season=winter in the address (kept there by the map page) reopens a winter view.
   const param = new URLSearchParams(location.search).get('season');
-  let season = [param, read()].find(v => v === 'summer' || v === 'winter') || (month >= 5 && month <= 9 ? 'summer' : 'winter');
+  let season = param === 'winter' ? 'winter' : 'summer';
 
   function apply(next, notify) {
     season = next;
@@ -18,7 +16,12 @@
       const button = document.getElementById(id);
       if (button) button.setAttribute('aria-pressed', String(id === next + 'Mode'));
     }
-    write(next);
+    // Keep the choice in the address so a reload or a shared link stays in that season.
+    if (notify && document.body.dataset.city) {
+      const url = new URL(location.href);
+      if (next === 'winter') url.searchParams.set('season', 'winter'); else url.searchParams.delete('season');
+      history.replaceState(history.state, '', url);
+    }
     if (notify) document.dispatchEvent(new CustomEvent('seasonchange', {detail: next}));
   }
 
@@ -33,10 +36,6 @@
       const button = document.getElementById(id);
       if (button) button.addEventListener('click', () => window.HeatSeason.set(value));
     }
-    // Keep several open tabs in step.
-    window.addEventListener('storage', event => {
-      if (event.key === KEY && (event.newValue === 'summer' || event.newValue === 'winter') && event.newValue !== season) apply(event.newValue, true);
-    });
     const select = document.getElementById('citySelect');
     if (select) {
       const current = new URLSearchParams(location.search).get('city') || document.body.dataset.city || '';
@@ -48,7 +47,7 @@
         select.addEventListener('change', () => {
           const slug = select.value;
           if (!slug) return;
-          location.href = 'shade.html?city=' + slug;
+          location.href = 'shade.html?city=' + slug + (season === 'winter' ? '&season=winter' : '');
         });
       }).catch(() => {});
     }
