@@ -134,7 +134,7 @@ for (const id of ['start', 'end']) $(id).addEventListener('focus', () => narrow(
 new MutationObserver(() => {
   if (!narrow() || !$('results').firstChild || !document.body.classList.contains('sheet-open')) return;
   sheet(false);
-  requestAnimationFrame(() => $('panel').scrollTo({top: $('results').offsetTop - 30, behavior: 'smooth'}));
+  requestAnimationFrame(() => $('panelBody').scrollTo({top: $('results').offsetTop - 6, behavior: 'smooth'}));
   // The route was fitted while the sheet covered the map: fit it again once the sheet is down.
   setTimeout(() => map && result && fitRoute(), 320);
 }).observe($('results'), {childList: true});
@@ -149,7 +149,7 @@ try {
       base: {type: 'raster', tileSize: 256, maxzoom: 16, tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
              attribution: 'Basemap © Esri · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · LiDAR: USGS 3DEP / NOAA'},
       labels: {type: 'raster', tileSize: 256, maxzoom: 16, tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}']},
-    }, layers: [{id: 'background', type: 'background', paint: {'background-color': '#ecebe6'}}, {id: 'basemap', type: 'raster', source: 'base', paint: {'raster-fade-duration': 0}}]},
+    }, layers: [{id: 'background', type: 'background', paint: {'background-color': css('--map-bg') || '#eadfcd'}}, {id: 'basemap', type: 'raster', source: 'base', paint: {'raster-fade-duration': 0, 'raster-opacity': .8}}]},
   });
 } catch (error) {
   problem('This browser could not start the map (WebGL is needed). Routes cannot be shown here.');
@@ -258,6 +258,7 @@ function paintColors() {
   if (!mapReady) return;
   const set = (layer, prop, token) => map.setPaintProperty(layer, prop, css(token));
   refreshShade();  // the picture is painted in the worker with the season's colors
+  set('background', 'background-color', '--map-bg');
   set('buildings', 'fill-color', '--map-building');
   set('buildings', 'fill-outline-color', '--map-building-edge');
   set('city-mask', 'fill-color', '--map-mask');
@@ -779,7 +780,7 @@ for (const [id, key] of [['pickStart', 'start'], ['pickEnd', 'end']]) {
     picking = key;
     document.querySelectorAll('.pick-row button').forEach(b => b.classList.toggle('active', b.id === id));
     status(`Click inside the dashed area to choose your ${key === 'start' ? 'start' : 'destination'}.`);
-    if (narrow()) { sheet(false); $('panel').scrollTo({top: 0}); }
+    if (narrow()) { sheet(false); $('panelBody').scrollTo({top: 0}); }
   };
 }
 for (const key of ['start', 'end']) {

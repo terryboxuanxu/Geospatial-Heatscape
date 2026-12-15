@@ -6,18 +6,18 @@
 
 :root {
   /* Summer: warm paper, deep green ink, terracotta accent. */
-  --paper: #f6f3ec;
-  --surface: #fffdf9;
-  --surface-2: #f2eee5;
+  --paper: #f3ede2;
+  --surface: #fbf8f1;
+  --surface-2: #f2ece1;
   --ink: #1f3b31;
   --ink-2: #80907f;
   --muted: #6f786d;
-  --line: #e4dfd3;
+  --line: #e5dccb;
   --accent: #b5643c;
-  --primary: #24493b;
-  --primary-hover: #1a3a2e;
+  --primary: #96694f;
+  --primary-hover: #7e5841;
   --on-primary: #ffffff;
-  --soft: #ebe6d9;
+  --soft: #ece3d3;
   --notice-bg: #f1e9da;
   --notice-ink: #74593a;
   --route-better: #2f7a57;
@@ -33,7 +33,10 @@
   --map-building-shadow: #b8c5d2;
   --map-tree: #93b598;
   --map-tree-shadow: #c2d6c5;
-  --map-mask: #f6f3ec;
+  --map-mask: #f3ede2;
+  /* Map page: warm paper under the grey basemap; dark header like the home page hero. */
+  --map-bg: #eadfcd;
+  --header-bg: linear-gradient(90deg, #3a2418, #6b4431);
   /* Route coloring by sun: shaded stretches -> sunny stretches. */
   --ramp-shade: #2f7a57;
   --ramp-sun: #e0913f;
@@ -72,6 +75,8 @@ body[data-season="winter"] {
   --map-tree: #b3c1b7;
   --map-tree-shadow: #cfd9d2;
   --map-mask: #eef2f6;
+  --map-bg: #dfe6ee;
+  --header-bg: linear-gradient(90deg, #132538, #2e4b6b);
   --ramp-shade: #6584a3;
   --ramp-sun: #e0a83a;
   --map-boundary: #43505e;
@@ -103,6 +108,12 @@ a { color: inherit; }
 .hs-city select { width: auto; min-width: 150px; margin: 0; padding: 8px 30px 8px 11px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%236f786d' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center / 12px; font: 600 12.5px Manrope, Arial, sans-serif; letter-spacing: 0; color: var(--ink); appearance: none; -webkit-appearance: none; }
 .hs-link { border: 0; background: none; padding: 8px 10px; border-radius: 999px; font-size: 12.5px; color: var(--muted); text-decoration: none; white-space: nowrap; }
 .hs-link:hover { background: var(--soft); color: var(--ink); }
+/* Dark header (map page), in the home page's hero tones. */
+.hs-header.on-dark { background: var(--header-bg); border-color: transparent; color: #fff; }
+.hs-header.on-dark .hs-link { color: rgba(255, 255, 255, .82); }
+.hs-header.on-dark .hs-link:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+.hs-header.on-dark .hs-city { color: rgba(255, 255, 255, .7); }
+.hs-header.on-dark .hs-city select { background-color: rgba(255, 255, 255, .95); border-color: transparent; color: #2b2a26; }
 /* Transparent header over the landing map. */
 .hs-header.on-image { position: fixed; inset: 0 0 auto 0; background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff; }
 
@@ -159,6 +170,7 @@ input[type=range] { accent-color: var(--primary); width: 100%; cursor: pointer; 
 .range-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 10.5px; }
 .primary { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 20px; border: 0; border-radius: var(--radius-sm); background: var(--primary); color: var(--on-primary); padding: 13px 16px; font: 600 13px Manrope, Arial, sans-serif; transition: background-color .15s; }
 .primary:hover { background: var(--primary-hover); }
+body.app .primary { border-radius: 9px; padding: 14px 18px; font-size: 14px; box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 30%, transparent); }
 .primary:disabled { opacity: .6; cursor: wait; }
 .small { font-size: 11.5px; color: var(--muted); line-height: 1.55; }
 .unit-switch { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); }
@@ -328,15 +340,20 @@ dialog h3 { font-size: 14.5px; margin: 22px 0 4px; }
  * bottom (desktop) or top (phone) of the map. */
 body.app { height: 100%; overflow: hidden; }
 body.app main { position: fixed; inset: var(--header-h) 0 0 0; max-width: none; margin: 0; padding: 0; }
-body.app .workspace { position: absolute; inset: 0; display: block; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; background: #ecebe6; }
+body.app .workspace { position: absolute; inset: 0; display: block; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; background: var(--map-bg); }
 body.app .map-panel, body.app .map-stage { position: absolute; inset: 0; height: auto; }
-body.app .float, body.app aside, body.app .time-card {
+body.app .panel-card, body.app .time-card {
   background: color-mix(in srgb, var(--surface) 96%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%);
   border: 1px solid var(--line); border-radius: 16px;
   box-shadow: 0 2px 6px rgba(20, 35, 30, .06), 0 16px 40px rgba(20, 35, 30, .12);
 }
-body.app aside { position: absolute; z-index: 6; top: 16px; left: 16px; width: 372px; max-height: calc(100% - 32px); overflow: auto; overscroll-behavior: contain; padding: 20px 22px 22px; border-right: 1px solid var(--line); scrollbar-width: thin; }
+body.app aside { position: absolute; z-index: 6; top: 12px; left: 16px; width: 372px; max-height: calc(100% - 28px); display: flex; flex-direction: column; padding: 0; border: 0; }
+/* The route panel is an open folder: the city's name on a tab, the form on the sheet below. */
+.folder-tab { flex: none; align-self: flex-start; position: relative; z-index: 1; max-width: 75%; margin-bottom: -1px; padding: 8px 18px 7px; border-radius: 12px 14px 0 0; background: var(--surface); border: 1px solid var(--line); border-bottom: 0; font: 700 14px/18px Manrope, Arial, sans-serif; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 -3px 10px rgba(20, 35, 30, .06); }
+body.app .panel-card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-radius: 0 16px 16px 16px; background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.panel-body { position: relative; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 20px 22px 22px; scrollbar-width: thin; }
+.panel-head .eyebrow::before { content: ''; align-self: center; width: 22px; height: 1.5px; margin-right: 4px; background: currentColor; opacity: .8; }
 .sheet-handle { display: none; }
 .panel-head { margin-bottom: 18px; }
 .panel-head .eyebrow { display: flex; flex-wrap: wrap; gap: 0 6px; }
@@ -379,9 +396,12 @@ body.app #mapError { left: 404px; top: 64px; right: 60px; }
 /* Phone: map full screen, time bar on top, route panel as a pull-up sheet. */
 @media (max-width: 760px) {
   body.app { --sheet-peek: 44vh; }
-  body.app aside { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: var(--sheet-peek); border-radius: 18px 18px 0 0; border-width: 1px 0 0; padding: 0 18px calc(18px + env(safe-area-inset-bottom)); transition: max-height .28s cubic-bezier(.2, .8, .2, 1); }
+  body.app aside { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: var(--sheet-peek); transition: max-height .28s cubic-bezier(.2, .8, .2, 1); }
+  .folder-tab { margin-left: 12px; padding: 6px 14px 5px; font-size: 13px; }
+  body.app .panel-card { border-radius: 0 18px 0 0; border-width: 1px 0 0; }
+  .panel-body { padding: 0 18px calc(18px + env(safe-area-inset-bottom)); }
   body.app.sheet-open aside { max-height: calc(100% - 12px); }
-  .sheet-handle { display: grid; place-items: center; position: sticky; top: 0; z-index: 2; width: calc(100% + 36px); margin: 0 -18px 6px; height: 26px; border: 0; padding: 0; background: inherit; border-radius: 18px 18px 0 0; }
+  .sheet-handle { display: grid; place-items: center; flex: none; width: 100%; height: 24px; border: 0; padding: 0; background: none; }
   .sheet-handle i { width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
   body.app .panel-head { margin-bottom: 12px; }
   body.app .panel-head h1 { font-size: 21px; margin: 4px 0; }
