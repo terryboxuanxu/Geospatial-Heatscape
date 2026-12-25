@@ -96,22 +96,45 @@
   ]
  },
  "acs": {
-  "error": "RuntimeError: Expecting value: line 1 column 1 (char 0)"
+  "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-<table>.dat",
+  "year": 2024,
+  "survey": "ACS 2020-2024 5-year",
+  "method": "table-based summary file",
+  "tracts": 408,
+  "variables": {
+   "B08201_001": "households",
+   "B08201_002": "households_no_vehicle",
+   "B17001_001": "poverty_universe",
+   "B17001_002": "below_poverty",
+   "B01001_001": "population",
+   "B01001_020": "male_65plus_20",
+   "B01001_021": "male_65plus_21",
+   "B01001_022": "male_65plus_22",
+   "B01001_023": "male_65plus_23",
+   "B01001_024": "male_65plus_24",
+   "B01001_025": "male_65plus_25",
+   "B01001_044": "female_65plus_44",
+   "B01001_045": "female_65plus_45",
+   "B01001_046": "female_65plus_46",
+   "B01001_047": "female_65plus_47",
+   "B01001_048": "female_65plus_48",
+   "B01001_049": "female_65plus_49",
+   "B08301_001": "workers",
+   "B08301_010": "workers_public_transit"
+  }
  },
  "tracts": {
   "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_42_tract_500k.zip",
   "tracts_in_box": 146
  },
  "_run": {
-  "retrieved_at": "2026-12-25T06:00:27+00:00",
+  "retrieved_at": "2026-12-25T06:09:49+00:00",
   "box": [
    -75.233417,
    39.9078,
    -75.13,
    39.9735
   ],
-  "failed": [
-   "acs"
-  ]
+  "failed": []
  }
 }
