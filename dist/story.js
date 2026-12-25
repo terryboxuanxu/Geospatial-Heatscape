@@ -211,12 +211,16 @@ $('fullscreen').addEventListener('click', toggleFullscreen);
 // Tooltip
 // ======================================================================
 const tip = $('tip');
-function showTip(lines, x, y) {
+function showTip(lines, x, y, owner = '') {
   tip.replaceChildren(...lines.map(([text, cls]) => el('div', cls, text)));
+  tip.dataset.owner = owner;  // 'stop' when the map shows it, so leaving a stop does not hide a chart's tooltip
   tip.classList.add('on');
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  tip.style.left = `${Math.min(innerWidth - w - 10, x + 14)}px`;
-  tip.style.top = `${Math.min(innerHeight - h - 10, Math.max(10, y + 14))}px`;
+  // Below and right of the pointer; flip to the other side rather than cover the pointer at an edge.
+  const left = x + 14 + w > innerWidth - 10 ? x - 14 - w : x + 14;
+  const top = y + 14 + h > innerHeight - 10 ? y - 14 - h : y + 14;
+  tip.style.left = `${Math.max(10, Math.min(innerWidth - w - 10, left))}px`;
+  tip.style.top = `${Math.max(10, Math.min(innerHeight - h - 10, top))}px`;
 }
 const hideTip = () => tip.classList.remove('on');
 function hover(target, lines) {
@@ -452,6 +456,9 @@ function drawStopHours() {
       t.textContent = `${r.hour % 12 || 12}${r.hour < 12 ? 'a' : 'p'}`;
       svg.append(t);
     }
+    g.addEventListener('pointerenter', () => svg.onHour?.(r.hour));
+    g.addEventListener('focus', () => svg.onHour?.(r.hour));
+    g.addEventListener('blur', () => svg.onHourEnd?.());
     hover(g, () => [[`${hourLabel(r.hour)} departures`], [`${fmt(r.waiting)} rider-minutes of waiting`],
       [`${fmt(r.inSun)} in direct sun (${fmt(r.inSun / r.waiting, 'pct')})`],
       [`Buildings only, no trees: ${fmt(r.inSunBuildings / r.waiting, 'pct')} in sun`, 'muted']]);
@@ -459,6 +466,7 @@ function drawStopHours() {
     return {g, sun, shade, r, ySun, yAll};
   });
   svg._hour = h => bars.forEach(({g, r}) => { g.style.opacity = h == null || r.hour === h ? 1 : .5; });
+  svg.addEventListener('pointerleave', () => svg.onHourEnd?.());
   if (!HAS_GSAP || REDUCE) return;
   svg._play = () => bars.forEach(({sun, shade, ySun, yAll}, i) => {
     const d = {duration: .8, delay: .3 + i * .035, ease: 'power3.out', overwrite: true};
@@ -829,7 +837,7 @@ const stopOrbit = () => { orbitOn = false; };
 // Circle area follows the rider-minutes waiting in direct sun at each stop in that hour; the clock
 // sweeps the day in 15-minute steps, interpolating between hourly values.
 const STOP_FIRST = 6 * 60, STOP_LAST = 20 * 60 + 45;
-let stopsTimer = 0, stopsPlaying = false, stopHover = null;
+let stopsTimer = 0, stopsPlaying = false, stopHover = null, stopsMinute = 9 * 60, stopsResume = 0;
 function addStops(data) {
   stopsData = data;
   const F = Object.fromEntries(data.fields.map((f, i) => [f, i]));
@@ -856,23 +864,28 @@ function addStops(data) {
 // Radius in pixels at the stop's value for a fractional hour index (0 = 6 AM), scaled with zoom.
 function stopRadius(x) {
   const n = stopsData ? stopsData.hours.length : 15;
-  x = Math.max(0, Math.min(n - 1, x));
-  const k = Math.floor(x), t = x - k, k2 = Math.min(n - 1, k + 1);
-  const v = t < .01 ? ['get', `h${k}`] : ['+', ['*', ['get', `h${k}`], 1 - t], ['*', ['get', `h${k2}`], t]];
+  let v = 0;  // x = null: an hour with no sun (before 6 AM or after 8 PM)
+  if (x != null) {
+    x = Math.max(0, Math.min(n - 1, x));
+    const k = Math.floor(x), t = x - k, k2 = Math.min(n - 1, k + 1);
+    v = t < .01 ? ['get', `h${k}`] : ['+', ['*', ['get', `h${k}`], 1 - t], ['*', ['get', `h${k2}`], t]];
+  }
   const r = ['+', 1.5, ['*', .55, ['sqrt', v]]];
   return ['interpolate', ['linear'], ['zoom'], 10.5, ['*', .55, r], 12.2, r, 14, ['*', 1.8, r]];
 }
 function setStopsTime(m) {
   if (!map.getLayer('stops')) return;
-  map.setPaintProperty('stops', 'circle-radius', stopRadius(m / 60 - 6.5));  // hour h's value sits at h:30
+  const x = m / 60 - 6.5, n = stopsData ? stopsData.hours.length : 15;  // hour h's value sits at h:30
+  map.setPaintProperty('stops', 'circle-radius', stopRadius(x < -.5 || x > n - .5 ? null : x));
+  stopsMinute = m;
   $('clockTime').textContent = clockLabel(m);
-  $('clockBar').style.width = `${((m - STOP_FIRST) / (STOP_LAST - STOP_FIRST)) * 100}%`;
+  $('clockBar').style.width = `${Math.max(0, Math.min(1, (m - STOP_FIRST) / (STOP_LAST - STOP_FIRST))) * 100}%`;
   $('stopHours')?._hour?.(Math.floor(m / 60));
 }
-function playStops() {
+function playStops(from = 9 * 60) {
   stopStops();
   stopsPlaying = true;
-  let m = 9 * 60, next = performance.now() + 300;
+  let m = from, next = performance.now() + 300;
   const tick = now => {
     if (!stopsPlaying) return;
     if (now >= next) {
@@ -888,11 +901,29 @@ function playStops() {
 function stopStops() {
   stopsPlaying = false;
   cancelAnimationFrame(stopsTimer);
+  clearTimeout(stopsResume);
   $('stopHours')?._hour?.(null);
+}
+// Hovering a bar of the hourly chart shows that hour on the map; leaving the chart resumes the day.
+function linkStopHours() {
+  const svg = $('stopHours');
+  if (!svg) return;
+  svg.onHour = h => {
+    if (!lastScene?.stops || !map?.getLayer('stops')) return;
+    stopStops();
+    setStopsTime(h * 60 + 30);
+  };
+  svg.onHourEnd = () => {
+    clearTimeout(stopsResume);
+    if (!lastScene?.stops || REDUCE) return;
+    stopsResume = setTimeout(() => {
+      if (lastScene?.stops) playStops(Math.max(STOP_FIRST, Math.min(STOP_LAST, Math.round((stopsMinute - 30) / 15) * 15)));
+    }, 700);
+  };
 }
 function clearStopHover() {
   if (stopHover != null && map?.getSource('stops')) map.setFeatureState({source: 'stops', id: stopHover}, {hl: false});
-  if (stopHover != null) hideTip();
+  if (stopHover != null && tip.dataset.owner === 'stop') hideTip();
   stopHover = null;
 }
 addEventListener('pointermove', e => {
@@ -916,7 +947,7 @@ addEventListener('pointermove', e => {
   const p = best.properties;
   showTip([[p.d ? `${p.n} (${p.d})` : p.n], [`Routes ${p.r} · ${fmt(p.b)} weekday boardings`],
     [`${fmt(p.m)} rider-minutes waiting in direct sun, ${fmt(p.s, 'pct')} of all waiting`],
-    [p.sh ? 'City shelter: its roof is not in the shade model' : 'No City shelter', 'muted']], e.clientX, e.clientY);
+    [p.sh ? 'City shelter: its roof is not in the shade model' : 'No City shelter', 'muted']], e.clientX, e.clientY, 'stop');
 });
 
 // ---------- scenes ----------
@@ -1018,7 +1049,7 @@ function start() {
   const ready = document.fonts ? document.fonts.ready : Promise.resolve();
   const numbersP = getJSON('story/numbers.json').then(n => { numbers = n; }).catch(err => console.warn('numbers.json', err));
   Promise.all([ready, numbersP]).then(() => {
-    if (numbers) { bindNumbers(); drawTradeoff(); drawDumbbell(); drawSensitivity(); drawStopHours(); }
+    if (numbers) { bindNumbers(); drawTradeoff(); drawDumbbell(); drawSensitivity(); drawStopHours(); linkStopHours(); }
     splitTitles();
     go(fromHash());
   });
