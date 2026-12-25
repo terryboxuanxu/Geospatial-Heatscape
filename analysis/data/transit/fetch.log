@@ -1,24 +1,26 @@
-06:09:44 box [-75.23342, 39.9078, -75.13, 39.9735]
-06:09:44 GTFS https://github.com/septadev/GTFS/releases/download/v202608091/gtfs_public.zip
-06:09:46   2411 stops in the box, service date 2026-08-12, 14665 trips
-06:09:46 ridership bus_summer2025
-06:09:47   18088 rows citywide, 3102 in the box; columns: ['FID', 'Mode', 'Source', 'Route', 'Direction', 'Stop_Code', 'Stop', 'Lat', 'Lon', 'Weekdays_O', 'Weekdays_1', 'Saturdays_', 'Saturdays1', 'Sundays_On', 'Sundays_Of', 'lon', 'lat']
-06:09:47      FID Mode Source Route   Direction  Stop_Code                      Stop        Lat        Lon  Weekdays_O  Weekdays_1  Saturdays_  Saturdays1  Sundays_On  Sundays_Of        lon        lat
+06:38:53 box [-75.23342, 39.9078, -75.13, 39.9735]
+06:38:53 GTFS https://github.com/septadev/GTFS/releases/download/v202608091/gtfs_public.zip
+06:38:55   2411 stops in the box, service date 2026-08-12, 14665 trips
+06:38:55 ridership bus_summer2025
+06:38:55   18088 rows citywide, 3102 in the box; columns: ['FID', 'Mode', 'Source', 'Route', 'Direction', 'Stop_Code', 'Stop', 'Lat', 'Lon', 'Weekdays_O', 'Weekdays_1', 'Saturdays_', 'Saturdays1', 'Sundays_On', 'Sundays_Of', 'lon', 'lat']
+06:38:55      FID Mode Source Route   Direction  Stop_Code                      Stop        Lat        Lon  Weekdays_O  Weekdays_1  Saturdays_  Saturdays1  Sundays_On  Sundays_Of        lon        lat
 102  103  Bus    APC     4  Northbound        158       Broad St & Geary St  39.909137 -75.172927           4           0           4           0           0           0 -75.172927  39.909137
 103  104  Bus    APC     4  Northbound        164      Broad St & Girard Av  39.971282 -75.159332          96          62          90          48          63          37 -75.159332  39.971282
 106  107  Bus    APC     4  Northbound       5135  Broad St & Bainbridge St  39.942638 -75.165618          14           7           9           2           5           2 -75.165618  39.942638
-06:09:47 ridership trolley_summer2025
-06:09:47   646 rows citywide, 325 in the box; columns: ['FID', 'Mode', 'Source', 'Route', 'Direction', 'Stop_Code', 'Stop', 'Lat', 'Lon', 'Weekdays_O', 'Weekdays_1', 'Saturdays_', 'Saturdays1', 'Sundays_On', 'Sundays_Of', 'lon', 'lat']
-06:09:47      FID     Mode Source Route  Direction  Stop_Code                  Stop        Lat        Lon  Weekdays_O  Weekdays_1  Saturdays_  Saturdays1  Sundays_On  Sundays_Of        lon        lat
+06:38:55 ridership trolley_summer2025
+06:38:56   646 rows citywide, 325 in the box; columns: ['FID', 'Mode', 'Source', 'Route', 'Direction', 'Stop_Code', 'Stop', 'Lat', 'Lon', 'Weekdays_O', 'Weekdays_1', 'Saturdays_', 'Saturdays1', 'Sundays_On', 'Sundays_Of', 'lon', 'lat']
+06:38:56      FID     Mode Source Route  Direction  Stop_Code                  Stop        Lat        Lon  Weekdays_O  Weekdays_1  Saturdays_  Saturdays1  Sundays_On  Sundays_Of        lon        lat
 127  128  Trolley    APC    G1  Eastbound        352  Girard Av & Broad St  39.971427 -75.159591         607        1099         227         398         213         424 -75.159591  39.971427
 129  130  Trolley    APC    G1  Eastbound      20978  Girard Av & Front St  39.968852 -75.136360         270        1023          89         439          74         404 -75.136360  39.968852
 134  135  Trolley    APC    G1  Eastbound      21051   Girard Av & 56th St  39.970634 -75.232666         245          52         105          11         100          17 -75.232666  39.970634
-06:09:47 shelters: 487 citywide, 207 in the box; columns: ['objectid', 'site', 'siteid', 'stopid', 'lat', 'long', 'productgroup', 'lon']
-06:09:47   ACS 2024 acs_from_api failed: RuntimeError: HTTP 200, text/html, 8764 bytes: '<html style="font-size: 14px;">\n\n<head>\n    <title>Missing Key</title>\n    <link rel="icon" type="image/x-icon" href="favicon.ico">\n    <link rel="stylesheet" type="text/css" href="assets/styles.css">\n    <script type="text/javascript" src="assets/jquery-1.4.4.min.js"></script>\n    <script type="tex'
-06:09:48   B01001: 408 Philadelphia tracts
-06:09:48   B08201: 408 Philadelphia tracts
-06:09:48   B08301: 408 Philadelphia tracts
-06:09:49   B17001: 408 Philadelphia tracts
-06:09:49 ACS 2024 (table-based summary file): 408 tracts
-06:09:49 tracts: 146 touch the box
-06:09:49 failed: none
+06:38:56 shelters: 487 citywide, 207 in the box; columns: ['objectid', 'site', 'siteid', 'stopid', 'lat', 'long', 'productgroup', 'lon']
+06:38:56   ACS 2024 acs_from_api failed: RuntimeError: HTTP 200, text/html, 8764 bytes: '<html style="font-size: 14px;">\n\n<head>\n    <title>Missing Key</title>\n    <link rel="icon" type="image/x-icon" href="favicon.ico">\n    <link rel="stylesheet" type="text/css" href="assets/styles.css">\n    <script type="text/javascript" src="assets/jquery-1.4.4.min.js"></script>\n    <script type="tex'
+06:38:57   B01001: 408 Philadelphia tracts
+06:38:57   B08201: 408 Philadelphia tracts
+06:38:58   B08301: 408 Philadelphia tracts
+06:38:58   B14001: 408 Philadelphia tracts
+06:38:58   B17001: 408 Philadelphia tracts
+06:38:59   B17010: 408 Philadelphia tracts
+06:38:59 ACS 2024 (table-based summary file): 408 tracts
+06:38:59 tracts: 146 touch the box
+06:38:59 failed: none

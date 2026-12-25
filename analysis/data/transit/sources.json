@@ -120,7 +120,12 @@
    "B01001_048": "female_65plus_48",
    "B01001_049": "female_65plus_49",
    "B08301_001": "workers",
-   "B08301_010": "workers_public_transit"
+   "B08301_010": "workers_public_transit",
+   "B14001_001": "population_3plus",
+   "B14001_008": "college_undergrad",
+   "B14001_009": "graduate_school",
+   "B17010_001": "families",
+   "B17010_002": "families_below_poverty"
   }
  },
  "tracts": {
@@ -128,7 +133,7 @@
   "tracts_in_box": 146
  },
  "_run": {
-  "retrieved_at": "2026-12-25T06:09:49+00:00",
+  "retrieved_at": "2026-12-25T06:38:59+00:00",
   "box": [
    -75.233417,
    39.9078,
