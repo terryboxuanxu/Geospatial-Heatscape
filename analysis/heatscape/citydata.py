@@ -171,3 +171,21 @@ def load_city(slug: str) -> City:
                 edge_nodes=edges[:, :2], edge_offset=edges[:, 2] / 10.0, edge_name=edges[:, 3],
                 names=d.get("names") or [], building_h=bh, building_ll=bll, tree_h=th, tree_ll=tll,
                 pois=d.get("pois") or [])
+
+
+def study_area(slug: str):
+    """The city's study area (the 'land' layer of dist/cities/<slug>.geojson), lon/lat."""
+    import shapely
+    from shapely.geometry import shape
+    gj = json.loads((REPO / "dist" / "cities" / f"{slug}.geojson").read_text())
+    land = next(f for f in gj["features"] if f["properties"].get("layer") == "land")
+    return shapely.make_valid(shape(land["geometry"]))
+
+
+def edges_inside(city: City, area) -> np.ndarray:
+    """Segments whose midpoint lies inside the study area (the site's 'inArea' test)."""
+    import shapely
+    a, b = city.edge_nodes[:, 0], city.edge_nodes[:, 1]
+    mid = (city.node_ll[a] + city.node_ll[b]) / 2
+    shapely.prepare(area)
+    return shapely.contains_xy(area, mid[:, 0], mid[:, 1])
