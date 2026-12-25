@@ -2,12 +2,10 @@ name: Transit data
 
 # Downloads SEPTA's GTFS and stop ridership, Philadelphia's bus shelters and ACS tract data,
 # trimmed to the Philadelphia study area, into analysis/data/transit/ for the bus stop heat
-# analysis (analysis/notebooks/04_bus_stops_in_the_sun.ipynb), then commits them.
+# analysis (analysis/notebooks/04_bus_stops_in_the_sun.ipynb), then commits them. Run it by hand
+# (Actions > Transit data > Run workflow); the result changes whenever SEPTA publishes new data.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/transit-stops]
-    paths: [python/transit/**, .github/workflows/transit-data.yml]
 
 permissions:
   contents: write
