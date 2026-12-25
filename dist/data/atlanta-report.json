@@ -6,28 +6,28 @@
   "Midtown",
   "Old Fourth Ward and BeltLine"
  ],
- "area_km2": 33.77,
+ "area_km2": 33.94,
  "network": {
-  "nodes": 116196,
-  "edges": 134556,
-  "street_length_km": 2290.44,
-  "intersections": 108438,
+  "nodes": 116308,
+  "edges": 134670,
+  "street_length_km": 2290.63,
+  "intersections": 108546,
   "streets_per_node_avg": 2.32,
   "footpath_share": 0.505,
   "built_with": "OSMnx 2.2.0 graph_from_xml, largest connected component"
  },
- "buildings": 20233,
+ "buildings": 20240,
  "height_sources": {
-  "lidar": 7732,
-  "model": 10231,
-  "osm-levels": 1885,
+  "lidar": 15686,
+  "model": 3810,
+  "osm-levels": 359,
   "osm": 385
  },
  "height_model": {
-  "known": 10002,
-  "predicted": 10231,
+  "known": 16430,
+  "predicted": 3810,
   "model": "RandomForestRegressor(200 trees)",
-  "cv_mae_m": 9.6,
+  "cv_mae_m": 8.17,
   "features": [
    "log area",
    "log perimeter",
@@ -38,11 +38,11 @@
    "max known height within 60 m"
   ]
  },
- "trees": 33770,
- "places": 3527,
- "pause_places": 260,
+ "trees": 72941,
+ "places": 3599,
+ "pause_places": 266,
  "pause_by_kind": {
-  "park": 171,
+  "park": 177,
   "water": 35,
   "station": 20,
   "mall": 10,
@@ -52,26 +52,49 @@
  "lidar": [
   {
    "part": 0,
+   "source": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/GA_Statewide_B2_2018/",
+   "survey_year": 2018,
+   "points": 223414072,
+   "density_pts_m2": 2.2,
+   "classes": {
+    "1": 31913795,
+    "2": 41133419,
+    "7": 37240,
+    "3": 10795234,
+    "4": 17102810,
+    "5": 83083446,
+    "6": 38051893,
+    "17": 1288660,
+    "9": 6794,
+    "18": 60,
+    "20": 721
+   },
+   "vegetation_classes": true,
+   "coverage": 1.0
+  },
+  {
+   "part": 0,
    "source": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/GA_Statewide_B3_2018/",
    "survey_year": 2018,
-   "points": 141681017,
-   "density_pts_m2": 1.2,
+   "points": 104097086,
+   "density_pts_m2": 3.4,
    "classes": {
-    "1": 10066277,
-    "2": 33515935,
-    "6": 16587622,
-    "7": 11122,
-    "5": 64645882,
-    "18": 124,
-    "3": 4659778,
-    "4": 11769264,
-    "17": 424736,
+    "1": 7606876,
+    "2": 23691529,
+    "7": 6834,
+    "5": 49198164,
+    "6": 11489710,
+    "18": 120,
+    "3": 3332403,
+    "4": 8634117,
+    "17": 137056,
     "9": 45,
     "20": 232
    },
-   "vegetation_classes": true
+   "vegetation_classes": true,
+   "coverage": 1.0
   }
  ],
- "data_mb": 33.63,
- "minutes": 11.9
+ "data_mb": 50.88,
+ "minutes": 12.7
 }

@@ -7,28 +7,28 @@
   "Wynwood",
   "Little Havana"
  ],
- "area_km2": 36.56,
+ "area_km2": 37.34,
  "network": {
-  "nodes": 115785,
-  "edges": 134137,
-  "street_length_km": 2156.1,
-  "intersections": 112052,
+  "nodes": 116183,
+  "edges": 134566,
+  "street_length_km": 2158.18,
+  "intersections": 112439,
   "streets_per_node_avg": 2.32,
   "footpath_share": 0.528,
   "built_with": "OSMnx 2.2.0 graph_from_xml, largest connected component"
  },
- "buildings": 29459,
+ "buildings": 29466,
  "height_sources": {
-  "osm": 27282,
-  "lidar": 390,
-  "model": 1652,
-  "osm-levels": 135
+  "osm": 27281,
+  "lidar": 2091,
+  "model": 62,
+  "osm-levels": 32
  },
  "height_model": {
-  "known": 27807,
-  "predicted": 1652,
+  "known": 29404,
+  "predicted": 62,
   "model": "RandomForestRegressor(200 trees)",
-  "cv_mae_m": 2.82,
+  "cv_mae_m": 2.94,
   "features": [
    "log area",
    "log perimeter",
@@ -39,39 +39,41 @@
    "max known height within 60 m"
   ]
  },
- "trees": 8887,
- "places": 3760,
- "pause_places": 139,
+ "trees": 66891,
+ "places": 3801,
+ "pause_places": 146,
  "pause_by_kind": {
   "library": 15,
   "station": 29,
   "water": 6,
-  "park": 81,
+  "park": 87,
   "community": 5,
-  "mall": 3
+  "mall": 4
  },
  "lidar": [
   {
    "part": 0,
-   "source": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/FL_TopobathyFLKeysNOAA_Hydroflattened_2019/",
-   "survey_year": 2019,
-   "points": 457693984,
-   "density_pts_m2": 6.5,
+   "source": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/entwine/geoid18/10338/",
+   "survey_year": 2021,
+   "points": 583817157,
+   "density_pts_m2": 10.2,
    "classes": {
-    "1": 180470351,
-    "7": 1752702,
-    "18": 1012745,
-    "2": 23936625,
-    "8": 22557171,
-    "13": 222339382,
-    "17": 2576249,
-    "20": 72794,
-    "9": 2885615,
-    "11": 90350
+    "1": 224615846,
+    "2": 76429586,
+    "3": 16782101,
+    "6": 101215645,
+    "9": 8696692,
+    "4": 88899767,
+    "5": 63312728,
+    "7": 9757,
+    "17": 3819085,
+    "18": 1645,
+    "20": 34305
    },
-   "vegetation_classes": false
+   "vegetation_classes": true,
+   "coverage": 1.0
   }
  ],
- "data_mb": 23.06,
- "minutes": 11.9
+ "data_mb": 46.62,
+ "minutes": 15.1
 }

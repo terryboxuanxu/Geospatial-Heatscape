@@ -1,24 +1,23 @@
 == Miami: 4 zone(s)
-  OSM tile 10: 5,603 nodes, 531 ways, 52 relations
-  OSM tile 20: 27,246 nodes, 4,623 ways, 255 relations
-  OSM tile 30: 43,414 nodes, 7,432 ways, 320 relations
-  OSM tile 40: 69,877 nodes, 12,236 ways, 507 relations
-  OSM tile 50: 100,678 nodes, 16,958 ways, 637 relations
-  OSM tile 60: 134,914 nodes, 22,193 ways, 748 relations
-  OSM tile 70: 167,440 nodes, 27,472 ways, 858 relations
-  OSM tile 80: 202,522 nodes, 32,741 ways, 930 relations
-  OSM tile 90: 239,213 nodes, 38,084 ways, 1,001 relations
-  OSM tile 100: 282,358 nodes, 44,490 ways, 1,095 relations
-  OSM tile 110: 323,343 nodes, 50,562 ways, 1,177 relations
-  OSM tile 120: 365,200 nodes, 56,726 ways, 1,289 relations
-  OSM tile 130: 401,825 nodes, 62,192 ways, 1,354 relations
-  OSM tile 140: 439,592 nodes, 67,797 ways, 1,388 relations
-  OSM tile 150: 474,194 nodes, 72,588 ways, 1,480 relations
-  OSM tile 156: 499,931 nodes, 76,899 ways, 1,585 relations
-  OSMnx walk graph: 115,785 nodes, 134,137 edges
-  29,459 building footprints
-  LiDAR source: FL_TopobathyFLKeysNOAA_Hydroflattened_2019 (2019)
-  part 0: 9757 EPT nodes, ~6.5 pts/m², grid (4145, 4253)
-  part 0: 457,693,984 points, 1,104 building heights, 8,887 crowns so far
-  height model: trained on 27,807, predicted 1,652, CV MAE 2.8 m
-== Miami done in 11.9 min: 23.06 MB, 134,137 segments, 29,459 buildings {'osm': 27282, 'lidar': 390, 'model': 1652, 'osm-levels': 135}, 8,887 crowns, 3,760 places, 139 pause places
+  OSM tile 10: 5,609 nodes, 531 ways, 52 relations
+  OSM tile 20: 27,272 nodes, 4,623 ways, 254 relations
+  OSM tile 30: 43,475 nodes, 7,448 ways, 319 relations
+  OSM tile 40: 69,970 nodes, 12,266 ways, 506 relations
+  OSM tile 50: 100,787 nodes, 16,994 ways, 636 relations
+  OSM tile 60: 135,283 nodes, 22,254 ways, 747 relations
+  OSM tile 70: 167,994 nodes, 27,576 ways, 858 relations
+  OSM tile 80: 203,076 nodes, 32,845 ways, 930 relations
+  OSM tile 90: 239,774 nodes, 38,190 ways, 1,001 relations
+  OSM tile 100: 282,922 nodes, 44,597 ways, 1,095 relations
+  OSM tile 110: 323,933 nodes, 50,674 ways, 1,177 relations
+  OSM tile 120: 365,798 nodes, 56,838 ways, 1,289 relations
+  OSM tile 130: 402,438 nodes, 62,307 ways, 1,354 relations
+  OSM tile 140: 440,206 nodes, 67,912 ways, 1,388 relations
+  OSM tile 150: 474,816 nodes, 72,703 ways, 1,482 relations
+  OSM tile 156: 500,561 nodes, 77,017 ways, 1,587 relations
+  OSMnx walk graph: 116,183 nodes, 134,566 edges
+  29,466 building footprints
+  part 0: 14363 EPT nodes, ~10.2 pts/m², grid (3711, 3839)
+  part 0: 583,817,157 points, 29,207 building heights, 66,891 crowns so far
+  height model: trained on 29,404, predicted 62, CV MAE 2.9 m
+== Miami done in 15.1 min: 46.62 MB, 134,566 segments, 29,466 buildings {'osm': 27281, 'lidar': 2091, 'model': 62, 'osm-levels': 32}, 66,891 crowns, 3,801 places, 146 pause places

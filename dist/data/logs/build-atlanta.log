@@ -1,32 +1,35 @@
 == Atlanta: 3 zone(s)
-  OSM tile 10: 9,790 nodes, 1,257 ways, 60 relations
-  OSM tile 20: 24,578 nodes, 2,757 ways, 117 relations
-  OSM tile 30: 42,930 nodes, 5,496 ways, 142 relations
-  OSM tile 40: 73,867 nodes, 9,581 ways, 154 relations
-  OSM tile 50: 93,305 nodes, 12,163 ways, 173 relations
-  OSM tile 60: 128,880 nodes, 17,570 ways, 236 relations
-  OSM tile 70: 146,955 nodes, 20,092 ways, 280 relations
-  OSM tile 80: 179,151 nodes, 26,203 ways, 301 relations
-  OSM tile 90: 195,435 nodes, 28,897 ways, 351 relations
-  OSM tile 100: 222,208 nodes, 33,845 ways, 374 relations
-  OSM tile 110: 242,947 nodes, 37,287 ways, 435 relations
-  OSM tile 120: 271,676 nodes, 42,617 ways, 488 relations
-  OSM tile 130: 291,965 nodes, 45,708 ways, 526 relations
-  OSM tile 140: 319,203 nodes, 50,446 ways, 607 relations
-  OSM tile 150: 340,128 nodes, 53,469 ways, 648 relations
-  OSM tile 160: 369,140 nodes, 57,997 ways, 704 relations
-  OSM tile 170: 390,550 nodes, 61,099 ways, 722 relations
-  OSM tile 180: 422,432 nodes, 67,999 ways, 847 relations
-  OSM tile 190: 442,119 nodes, 70,289 ways, 855 relations
-  OSM tile 200: 473,350 nodes, 76,745 ways, 1,001 relations
-  OSM tile 210: 492,157 nodes, 78,612 ways, 1,008 relations
-  OSM tile 220: 523,013 nodes, 84,148 ways, 1,091 relations
-  OSM tile 230: 539,900 nodes, 85,764 ways, 1,104 relations
-  OSM tile 240: 565,602 nodes, 90,576 ways, 1,156 relations
-  OSMnx walk graph: 116,196 nodes, 134,564 edges
-  20,233 building footprints
-  LiDAR source: GA_Statewide_B3_2018 (2018)
-  part 0: 2902 EPT nodes, ~1.2 pts/m², grid (7723, 3817)
-  part 0: 141,681,017 points, 7,760 building heights, 33,770 crowns so far
-  height model: trained on 10,002, predicted 10,231, CV MAE 9.6 m
-== Atlanta done in 11.9 min: 33.63 MB, 134,556 segments, 20,233 buildings {'lidar': 7732, 'model': 10231, 'osm-levels': 1885, 'osm': 385}, 33,770 crowns, 3,527 places, 260 pause places
+  OSM tile 10: 9,795 nodes, 1,259 ways, 60 relations
+  OSM tile 20: 24,601 nodes, 2,761 ways, 117 relations
+  OSM tile 30: 42,955 nodes, 5,501 ways, 142 relations
+  OSM tile 40: 73,987 nodes, 9,595 ways, 154 relations
+  OSM tile 50: 93,427 nodes, 12,178 ways, 173 relations
+  OSM tile 60: 129,007 nodes, 17,586 ways, 236 relations
+  OSM tile 70: 147,138 nodes, 20,106 ways, 280 relations
+  OSM tile 80: 179,333 nodes, 26,218 ways, 301 relations
+  OSM tile 90: 195,577 nodes, 28,909 ways, 351 relations
+  OSM tile 100: 222,356 nodes, 33,858 ways, 374 relations
+  OSM tile 110: 243,148 nodes, 37,305 ways, 435 relations
+  OSM tile 120: 271,877 nodes, 42,635 ways, 488 relations
+  OSM tile 130: 292,166 nodes, 45,726 ways, 526 relations
+  OSM tile 140: 319,409 nodes, 50,466 ways, 607 relations
+  OSM tile 150: 340,346 nodes, 53,491 ways, 648 relations
+  OSM tile 160: 369,364 nodes, 58,021 ways, 704 relations
+  OSM tile 170: 390,777 nodes, 61,127 ways, 722 relations
+  OSM tile 180: 422,662 nodes, 68,029 ways, 847 relations
+  OSM tile 190: 442,375 nodes, 70,325 ways, 855 relations
+  OSM tile 200: 473,651 nodes, 76,790 ways, 1,001 relations
+  OSM tile 210: 492,458 nodes, 78,657 ways, 1,008 relations
+  OSM tile 220: 523,338 nodes, 84,199 ways, 1,092 relations
+  OSM tile 230: 540,225 nodes, 85,815 ways, 1,105 relations
+  OSM tile 240: 565,953 nodes, 90,633 ways, 1,158 relations
+  OSMnx walk graph: 116,308 nodes, 134,678 edges
+  20,240 building footprints
+  LiDAR source: GA_Statewide_B2_2018 (2018) for 83% of the part
+  LiDAR source: GA_Statewide_B3_2018 (2018) for 17% of the part
+  part 0: 5210 EPT nodes, ~2.2 pts/m², grid (7510, 3429)
+  part 0: 223,414,072 points, 11,906 building heights, 56,251 crowns so far
+  part 0: 2225 EPT nodes, ~3.4 pts/m², grid (6779, 1131)
+  part 0: 104,097,086 points, 15,969 building heights, 72,941 crowns so far
+  height model: trained on 16,430, predicted 3,810, CV MAE 8.2 m
+== Atlanta done in 12.7 min: 50.88 MB, 134,670 segments, 20,240 buildings {'lidar': 15686, 'model': 3810, 'osm-levels': 359, 'osm': 385}, 72,941 crowns, 3,599 places, 266 pause places
