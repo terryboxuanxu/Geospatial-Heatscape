@@ -1,0 +1,31 @@
+slug,city,before_survey,before_coverage,after_survey,after_coverage,checked_by
+new-york,New York,NY_NewYorkCity,1.0,NY_NewYorkCity,1.0,USGS index footprints
+los-angeles,Los Angeles,CA_LosAngeles_1_B23,1.0,CA_LosAngeles_1_B23,1.0,USGS index footprints
+chicago,Chicago,USGS_LPC_IL_4County_Cook_2017_LAS_2019,1.0,USGS_LPC_IL_4County_Cook_2017_LAS_2019,1.0,USGS index footprints
+san-francisco,San Francisco,CA_SanFrancisco_1_B23,1.0,CA_SanFrancisco_1_B23,1.0,USGS index footprints
+dallas,Dallas,TX_Pecos_Dallas_B3_2018,1.0,TX_Pecos_Dallas_B3_2018,1.0,USGS index footprints
+houston,Houston,TX_Coastal_B1_2018,1.0,TX_Coastal_B1_2018,1.0,USGS index footprints
+washington,Washington,USGS_LPC_MD_VA_Sandy_NCR_2014_LAS_2015,1.0,USGS_LPC_MD_VA_Sandy_NCR_2014_LAS_2015 + USGS_LPC_VA_Fairfax_County_2018,1.0,USGS index footprints
+boston,Boston,MA_CentralEastern_1_2021,1.0,MA_CentralEastern_1_2021,1.0,USGS index footprints
+atlanta,Atlanta,GA_Statewide_B3_2018,0.573,GA_Statewide_B2_2018 + GA_Statewide_B3_2018,1.0,USGS index footprints
+seattle,Seattle,WA_KingCo_1_2021,1.0,WA_KingCo_1_2021,1.0,USGS index footprints
+philadelphia,Philadelphia,NOAA geoid18/9848,,NOAA geoid18/9848,1.0,"sample boxes (NOAA survey, not in the USGS index)"
+miami,Miami,FL_TopobathyFLKeysNOAA_Hydroflattened_2019,0.269,NOAA geoid18/10338,1.0,USGS index footprints
+san-jose,San Jose,CA_SantaClaraCounty_2020,1.0,CA_SantaClaraCounty_2020,1.0,USGS index footprints
+phoenix,Phoenix,AZ_MaricopaPinal_1_2020,1.0,AZ_MaricopaPinal_1_2020,1.0,USGS index footprints
+minneapolis,Minneapolis,MN_CentralMissRiver_4_B22,1.0,MN_CentralMissRiver_4_B22,1.0,USGS index footprints
+detroit,Detroit,USGS_LPC_MI_WayneCo_2017_LAS_2018,1.0,USGS_LPC_MI_WayneCo_2017_LAS_2018,1.0,USGS index footprints
+san-diego,San Diego,CA_SanDiegoQL2_2014,1.0,CA_SanDiegoQL2_2014,1.0,USGS index footprints
+denver,Denver,CO_DRCOG_2_2020,1.0,CO_DRCOG_2_2020,1.0,USGS index footprints
+charlotte,Charlotte,USGS_LPC_NC_Phase4_Mecklenburg_2016_LAS_2019,1.0,USGS_LPC_NC_Phase4_Mecklenburg_2016_LAS_2019,1.0,USGS index footprints
+baltimore,Baltimore,USGS_LPC_MD_PA_SandySupp_2014_LAS_2016,1.0,USGS_LPC_MD_PA_SandySupp_2014_LAS_2016,1.0,USGS index footprints
+st-louis,St. Louis,USGS_LPC_MO_StLouis_2017_LAS_2018,1.0,USGS_LPC_MO_StLouis_2017_LAS_2018,1.0,USGS index footprints
+portland,Portland,OR_OLCMetro_2019,1.0,OR_OLCMetro_2019,1.0,USGS index footprints
+nashville,Nashville,TN_DavidsonCo_1_2022,1.0,TN_DavidsonCo_1_2022,1.0,USGS index footprints
+indianapolis,Indianapolis,USGS_LPC_IN_Central_MarionCo_2016_LAS_2018,1.0,USGS_LPC_IN_Central_MarionCo_2016_LAS_2018,1.0,USGS index footprints
+cincinnati,Cincinnati,OH_StatewideP3_6_B21,1.0,OH_StatewideP3_6_B21,1.0,USGS index footprints
+kansas-city,Kansas City,MO_FEMANRCS_1_2020,1.0,MO_FEMANRCS_1_2020,1.0,USGS index footprints
+pittsburgh,Pittsburgh,PA_WesternPA_2_2019,1.0,PA_WesternPA_2_2019,1.0,USGS index footprints
+cleveland,Cleveland,OH_Statewide_Phase1_1_2019,1.0,OH_Statewide_Phase1_1_2019,1.0,USGS index footprints
+salt-lake-city,Salt Lake City,USGS_LPC_UT_Wasatch_L4_2013_LAS_2016,1.0,USGS_LPC_UT_Wasatch_L4_2013_LAS_2016,1.0,USGS index footprints
+milwaukee,Milwaukee,USGS_LPC_WI_SEWRPC_2017_LAS_2019,1.0,USGS_LPC_WI_SEWRPC_2017_LAS_2019,1.0,USGS index footprints

@@ -2,6 +2,10 @@
 title: "Data, analysis and visualization"
 ---
 
+::: {.callout-warning}
+**Earlier version.** This write-up describes the first, Philadelphia-only version of HeatScape (MUSA 5500 course deliverable, December 2026). Its data and methods are out of date. For the current thirty-city site see the [website](../index.html), [the story in ten slides](../story.html) and the [README and analysis notebooks](https://github.com/terryboxuanxu/Geospatial-Heatscape#readme).
+:::
+
 ## Research question
 
 Within a stated detour allowance, can a pedestrian reduce estimated direct-sun exposure compared with a shortest walking route? The present experiment examines building-shadow scenarios in Center City Philadelphia. Citywide walking routes provide broader geographic context without extrapolating shade to areas with missing data.

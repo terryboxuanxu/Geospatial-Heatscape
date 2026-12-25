@@ -3,12 +3,14 @@
 Training set: buildings whose height is known from OSM tags or measured from LiDAR.
 Features: footprint area, perimeter, compactness, vertex count, building type, and the
 mean and maximum known height of other buildings within 60 m. Model: random forest,
-checked with 5-fold cross-validation (mean absolute error, meters).
+checked with 5-fold cross-validation (mean absolute error, meters). The same folds also
+score two simple guesses, so the model's error can be read against them: the median
+known height of the training folds, and the mean known height within 60 m.
 """
 import numpy as np
 from scipy.spatial import cKDTree
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.model_selection import cross_val_score
+from sklearn.model_selection import KFold, cross_val_score
 
 from .buildings import features
 from .common import log
@@ -16,6 +18,16 @@ from .common import log
 FALLBACK_M = 12.0
 TYPES = ["yes", "house", "residential", "apartments", "commercial", "retail", "office", "industrial",
          "church", "school", "university", "hotel", "garage", "parking", "public", "civic", "part"]
+
+
+def baselines(X, y, folds):
+    """Cross-validated MAE of two simple guesses on the same folds as the model:
+    the training folds' median height, and the mean known height within 60 m (feature 5)."""
+    median_err, neighbor_err = [], []
+    for train, test in folds.split(X):
+        median_err.append(np.abs(y[test] - np.median(y[train])).mean())
+        neighbor_err.append(np.abs(y[test] - X[test, 5]).mean())
+    return float(np.mean(median_err)), float(np.mean(neighbor_err))
 
 
 def fill(buildings, local):
@@ -52,15 +64,19 @@ def fill(buildings, local):
     if known.sum() >= 50 and (~known).any():
         model = RandomForestRegressor(n_estimators=200, min_samples_leaf=3, random_state=0, n_jobs=-1)
         y = np.clip(heights[known], 3, 300)
-        mae = -cross_val_score(model, X[known], y, cv=5, scoring="neg_mean_absolute_error").mean()
+        folds = KFold(n_splits=5)  # what cv=5 means for a regressor: 5 unshuffled folds
+        mae = -cross_val_score(model, X[known], y, cv=folds, scoring="neg_mean_absolute_error").mean()
+        baseline_median, baseline_neighbors = baselines(X[known], y, folds)
         model.fit(X[known], y)
         predicted = model.predict(X[~known])
         for i, h in zip(np.flatnonzero(~known), predicted):
             buildings[i]["height"], buildings[i]["source"] = float(h), "model"
         summary.update(model="RandomForestRegressor(200 trees)", cv_mae_m=round(float(mae), 2),
+                       baseline_median_mae_m=round(baseline_median, 2), baseline_neighbors_mae_m=round(baseline_neighbors, 2),
                        features=["log area", "log perimeter", "compactness", "vertices", "building type",
                                  "mean known height within 60 m", "max known height within 60 m"])
-        log(f"  height model: trained on {known.sum():,}, predicted {(~known).sum():,}, CV MAE {mae:.1f} m")
+        log(f"  height model: trained on {known.sum():,}, predicted {(~known).sum():,}, CV MAE {mae:.1f} m "
+            f"(median guess {baseline_median:.1f} m, neighbours' mean {baseline_neighbors:.1f} m)")
     else:
         for b in buildings:
             if b["height"] is None:

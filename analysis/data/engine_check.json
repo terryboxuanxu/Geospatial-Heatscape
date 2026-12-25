@@ -1,0 +1,952 @@
+{
+ "shade": [
+  {
+   "city": "philadelphia",
+   "date": "2026-07-15",
+   "hour": 15.0,
+   "trees": true,
+   "segments": 94428,
+   "sun_altitude_deg": 59.73,
+   "identical_share": 1.0,
+   "max_abs_diff": 0.0,
+   "python_sun_share": 0.5336,
+   "engine_sun_share": 0.5336,
+   "python_seconds": 13.2,
+   "engine_ms": 748
+  },
+  {
+   "city": "philadelphia",
+   "date": "2026-07-15",
+   "hour": 18.75,
+   "trees": true,
+   "segments": 94428,
+   "sun_altitude_deg": 17.67,
+   "identical_share": 1.0,
+   "max_abs_diff": 0.0,
+   "python_sun_share": 0.3184,
+   "engine_sun_share": 0.3184,
+   "python_seconds": 14.4,
+   "engine_ms": 1101
+  },
+  {
+   "city": "new-york",
+   "date": "2026-07-15",
+   "hour": 9.0,
+   "trees": true,
+   "segments": 322338,
+   "sun_altitude_deg": 35.9,
+   "identical_share": 1.0,
+   "max_abs_diff": 1e-05,
+   "python_sun_share": 0.6134,
+   "engine_sun_share": 0.6134,
+   "python_seconds": 23.6,
+   "engine_ms": 1319
+  },
+  {
+   "city": "miami",
+   "date": "2026-07-15",
+   "hour": 12.5,
+   "trees": true,
+   "segments": 134566,
+   "sun_altitude_deg": 76.25,
+   "identical_share": 1.0,
+   "max_abs_diff": 1e-05,
+   "python_sun_share": 0.6575,
+   "engine_sun_share": 0.6575,
+   "python_seconds": 8.1,
+   "engine_ms": 775
+  }
+ ],
+ "sun": {
+  "place": "Philadelphia study-area centre",
+  "times": 83,
+  "above_deg": 5,
+  "max_abs_altitude_diff_deg": 0.096,
+  "max_abs_azimuth_diff_deg": 0.224,
+  "note": "Compared with SPA's geometric elevation (no refraction); SunCalc does not model refraction either.",
+  "table": [
+   {
+    "date": "2026-07-15",
+    "minutes": 420,
+    "suncalc_alt": 12.371,
+    "spa_alt": 12.435,
+    "spa_alt_geometric": 12.362,
+    "suncalc_az": 72.126,
+    "spa_az": 72.22
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 435,
+    "suncalc_alt": 15.122,
+    "spa_alt": 15.175,
+    "spa_alt_geometric": 15.114,
+    "suncalc_az": 74.332,
+    "spa_az": 74.427
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 450,
+    "suncalc_alt": 17.903,
+    "spa_alt": 17.948,
+    "spa_alt_geometric": 17.897,
+    "suncalc_az": 76.527,
+    "spa_az": 76.623
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 465,
+    "suncalc_alt": 20.71,
+    "spa_alt": 20.749,
+    "spa_alt_geometric": 20.705,
+    "suncalc_az": 78.72,
+    "spa_az": 78.818
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 480,
+    "suncalc_alt": 23.539,
+    "spa_alt": 23.573,
+    "spa_alt_geometric": 23.535,
+    "suncalc_az": 80.923,
+    "spa_az": 81.023
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 495,
+    "suncalc_alt": 26.385,
+    "spa_alt": 26.415,
+    "spa_alt_geometric": 26.381,
+    "suncalc_az": 83.146,
+    "spa_az": 83.249
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 510,
+    "suncalc_alt": 29.245,
+    "spa_alt": 29.271,
+    "spa_alt_geometric": 29.241,
+    "suncalc_az": 85.404,
+    "spa_az": 85.51
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 525,
+    "suncalc_alt": 32.113,
+    "spa_alt": 32.137,
+    "spa_alt_geometric": 32.11,
+    "suncalc_az": 87.711,
+    "spa_az": 87.82
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 540,
+    "suncalc_alt": 34.986,
+    "spa_alt": 35.008,
+    "spa_alt_geometric": 34.984,
+    "suncalc_az": 90.084,
+    "spa_az": 90.197
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 555,
+    "suncalc_alt": 37.859,
+    "spa_alt": 37.878,
+    "spa_alt_geometric": 37.857,
+    "suncalc_az": 92.542,
+    "spa_az": 92.659
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 570,
+    "suncalc_alt": 40.727,
+    "spa_alt": 40.743,
+    "spa_alt_geometric": 40.724,
+    "suncalc_az": 95.109,
+    "spa_az": 95.231
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 585,
+    "suncalc_alt": 43.582,
+    "spa_alt": 43.597,
+    "spa_alt_geometric": 43.579,
+    "suncalc_az": 97.811,
+    "spa_az": 97.939
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 600,
+    "suncalc_alt": 46.419,
+    "spa_alt": 46.43,
+    "spa_alt_geometric": 46.414,
+    "suncalc_az": 100.683,
+    "spa_az": 100.817
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 615,
+    "suncalc_alt": 49.228,
+    "spa_alt": 49.236,
+    "spa_alt_geometric": 49.222,
+    "suncalc_az": 103.765,
+    "spa_az": 103.906
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 630,
+    "suncalc_alt": 51.998,
+    "spa_alt": 52.003,
+    "spa_alt_geometric": 51.99,
+    "suncalc_az": 107.107,
+    "spa_az": 107.257
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 645,
+    "suncalc_alt": 54.716,
+    "spa_alt": 54.718,
+    "spa_alt_geometric": 54.706,
+    "suncalc_az": 110.771,
+    "spa_az": 110.931
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 660,
+    "suncalc_alt": 57.365,
+    "spa_alt": 57.363,
+    "spa_alt_geometric": 57.352,
+    "suncalc_az": 114.836,
+    "spa_az": 115.006
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 675,
+    "suncalc_alt": 59.924,
+    "spa_alt": 59.916,
+    "spa_alt_geometric": 59.906,
+    "suncalc_az": 119.397,
+    "spa_az": 119.579
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 690,
+    "suncalc_alt": 62.362,
+    "spa_alt": 62.348,
+    "spa_alt_geometric": 62.339,
+    "suncalc_az": 124.571,
+    "spa_az": 124.766
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 705,
+    "suncalc_alt": 64.641,
+    "spa_alt": 64.621,
+    "spa_alt_geometric": 64.613,
+    "suncalc_az": 130.496,
+    "spa_az": 130.703
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 720,
+    "suncalc_alt": 66.713,
+    "spa_alt": 66.684,
+    "spa_alt_geometric": 66.677,
+    "suncalc_az": 137.319,
+    "spa_az": 137.536
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 735,
+    "suncalc_alt": 68.513,
+    "spa_alt": 68.476,
+    "spa_alt_geometric": 68.469,
+    "suncalc_az": 145.175,
+    "spa_az": 145.398
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 750,
+    "suncalc_alt": 69.967,
+    "spa_alt": 69.919,
+    "spa_alt_geometric": 69.913,
+    "suncalc_az": 154.134,
+    "spa_az": 154.356
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 765,
+    "suncalc_alt": 70.992,
+    "spa_alt": 70.933,
+    "spa_alt_geometric": 70.928,
+    "suncalc_az": 164.127,
+    "spa_az": 164.335
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 780,
+    "suncalc_alt": 71.515,
+    "spa_alt": 71.447,
+    "spa_alt_geometric": 71.442,
+    "suncalc_az": 174.874,
+    "spa_az": 175.054
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 795,
+    "suncalc_alt": 71.495,
+    "spa_alt": 71.418,
+    "spa_alt_geometric": 71.413,
+    "suncalc_az": 185.885,
+    "spa_az": 186.027
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 810,
+    "suncalc_alt": 70.931,
+    "spa_alt": 70.849,
+    "spa_alt_geometric": 70.843,
+    "suncalc_az": 196.59,
+    "spa_az": 196.689
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 825,
+    "suncalc_alt": 69.871,
+    "spa_alt": 69.786,
+    "spa_alt_geometric": 69.78,
+    "suncalc_az": 206.513,
+    "spa_az": 206.571
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 840,
+    "suncalc_alt": 68.389,
+    "spa_alt": 68.302,
+    "spa_alt_geometric": 68.295,
+    "suncalc_az": 215.39,
+    "spa_az": 215.414
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 855,
+    "suncalc_alt": 66.565,
+    "spa_alt": 66.478,
+    "spa_alt_geometric": 66.471,
+    "suncalc_az": 223.165,
+    "spa_az": 223.163
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 870,
+    "suncalc_alt": 64.475,
+    "spa_alt": 64.39,
+    "spa_alt_geometric": 64.382,
+    "suncalc_az": 229.915,
+    "spa_az": 229.896
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 885,
+    "suncalc_alt": 62.182,
+    "spa_alt": 62.098,
+    "spa_alt_geometric": 62.089,
+    "suncalc_az": 235.778,
+    "spa_az": 235.747
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 900,
+    "suncalc_alt": 59.733,
+    "spa_alt": 59.65,
+    "spa_alt_geometric": 59.641,
+    "suncalc_az": 240.902,
+    "spa_az": 240.863
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 915,
+    "suncalc_alt": 57.166,
+    "spa_alt": 57.085,
+    "spa_alt_geometric": 57.075,
+    "suncalc_az": 245.421,
+    "spa_az": 245.378
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 930,
+    "suncalc_alt": 54.51,
+    "spa_alt": 54.431,
+    "spa_alt_geometric": 54.419,
+    "suncalc_az": 249.453,
+    "spa_az": 249.407
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 945,
+    "suncalc_alt": 51.786,
+    "spa_alt": 51.709,
+    "spa_alt_geometric": 51.696,
+    "suncalc_az": 253.09,
+    "spa_az": 253.044
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 960,
+    "suncalc_alt": 49.011,
+    "spa_alt": 48.937,
+    "spa_alt_geometric": 48.922,
+    "suncalc_az": 256.41,
+    "spa_az": 256.363
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 975,
+    "suncalc_alt": 46.199,
+    "spa_alt": 46.126,
+    "spa_alt_geometric": 46.11,
+    "suncalc_az": 259.474,
+    "spa_az": 259.428
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 990,
+    "suncalc_alt": 43.36,
+    "spa_alt": 43.288,
+    "spa_alt_geometric": 43.271,
+    "suncalc_az": 262.331,
+    "spa_az": 262.286
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 1005,
+    "suncalc_alt": 40.501,
+    "spa_alt": 40.432,
+    "spa_alt_geometric": 40.412,
+    "suncalc_az": 265.022,
+    "spa_az": 264.977
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 1020,
+    "suncalc_alt": 37.632,
+    "spa_alt": 37.565,
+    "spa_alt_geometric": 37.543,
+    "suncalc_az": 267.578,
+    "spa_az": 267.535
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 1035,
+    "suncalc_alt": 34.757,
+    "spa_alt": 34.692,
+    "spa_alt_geometric": 34.668,
+    "suncalc_az": 270.028,
+    "spa_az": 269.987
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 1050,
+    "suncalc_alt": 31.881,
+    "spa_alt": 31.82,
+    "spa_alt_geometric": 31.793,
+    "suncalc_az": 272.394,
+    "spa_az": 272.354
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 1065,
+    "suncalc_alt": 29.011,
+    "spa_alt": 28.952,
+    "spa_alt_geometric": 28.922,
+    "suncalc_az": 274.696,
+    "spa_az": 274.657
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 1080,
+    "suncalc_alt": 26.15,
+    "spa_alt": 26.095,
+    "spa_alt_geometric": 26.061,
+    "suncalc_az": 276.95,
+    "spa_az": 276.913
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 1095,
+    "suncalc_alt": 23.303,
+    "spa_alt": 23.252,
+    "spa_alt_geometric": 23.213,
+    "suncalc_az": 279.171,
+    "spa_az": 279.135
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 1110,
+    "suncalc_alt": 20.473,
+    "spa_alt": 20.428,
+    "spa_alt_geometric": 20.383,
+    "suncalc_az": 281.371,
+    "spa_az": 281.337
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 1125,
+    "suncalc_alt": 17.665,
+    "spa_alt": 17.627,
+    "spa_alt_geometric": 17.575,
+    "suncalc_az": 283.563,
+    "spa_az": 283.53
+   },
+   {
+    "date": "2026-07-15",
+    "minutes": 1140,
+    "suncalc_alt": 14.883,
+    "spa_alt": 14.854,
+    "spa_alt_geometric": 14.792,
+    "suncalc_az": 285.757,
+    "spa_az": 285.726
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 420,
+    "suncalc_alt": -4.484,
+    "spa_alt": -4.394,
+    "spa_alt_geometric": -4.394,
+    "suncalc_az": 114.04,
+    "spa_az": 114.008
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 435,
+    "suncalc_alt": -1.882,
+    "spa_alt": -1.791,
+    "spa_alt_geometric": -1.791,
+    "suncalc_az": 116.378,
+    "spa_az": 116.348
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 450,
+    "suncalc_alt": 0.667,
+    "spa_alt": 1.144,
+    "spa_alt_geometric": 0.759,
+    "suncalc_az": 118.77,
+    "spa_az": 118.742
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 465,
+    "suncalc_alt": 3.158,
+    "spa_alt": 3.466,
+    "spa_alt_geometric": 3.25,
+    "suncalc_az": 121.224,
+    "spa_az": 121.198
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 480,
+    "suncalc_alt": 5.584,
+    "spa_alt": 5.822,
+    "spa_alt_geometric": 5.677,
+    "suncalc_az": 123.748,
+    "spa_az": 123.725
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 495,
+    "suncalc_alt": 7.939,
+    "spa_alt": 8.141,
+    "spa_alt_geometric": 8.032,
+    "suncalc_az": 126.35,
+    "spa_az": 126.329
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 510,
+    "suncalc_alt": 10.215,
+    "spa_alt": 10.396,
+    "spa_alt_geometric": 10.309,
+    "suncalc_az": 129.037,
+    "spa_az": 129.019
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 525,
+    "suncalc_alt": 12.404,
+    "spa_alt": 12.572,
+    "spa_alt_geometric": 12.499,
+    "suncalc_az": 131.816,
+    "spa_az": 131.801
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 540,
+    "suncalc_alt": 14.499,
+    "spa_alt": 14.657,
+    "spa_alt_geometric": 14.594,
+    "suncalc_az": 134.693,
+    "spa_az": 134.682
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 555,
+    "suncalc_alt": 16.491,
+    "spa_alt": 16.642,
+    "spa_alt_geometric": 16.587,
+    "suncalc_az": 137.674,
+    "spa_az": 137.667
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 570,
+    "suncalc_alt": 18.37,
+    "spa_alt": 18.515,
+    "spa_alt_geometric": 18.466,
+    "suncalc_az": 140.764,
+    "spa_az": 140.761
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 585,
+    "suncalc_alt": 20.127,
+    "spa_alt": 20.268,
+    "spa_alt_geometric": 20.223,
+    "suncalc_az": 143.965,
+    "spa_az": 143.967
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 600,
+    "suncalc_alt": 21.752,
+    "spa_alt": 21.889,
+    "spa_alt_geometric": 21.848,
+    "suncalc_az": 147.28,
+    "spa_az": 147.286
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 615,
+    "suncalc_alt": 23.235,
+    "spa_alt": 23.369,
+    "spa_alt_geometric": 23.33,
+    "suncalc_az": 150.707,
+    "spa_az": 150.718
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 630,
+    "suncalc_alt": 24.565,
+    "spa_alt": 24.696,
+    "spa_alt_geometric": 24.66,
+    "suncalc_az": 154.243,
+    "spa_az": 154.259
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 645,
+    "suncalc_alt": 25.733,
+    "spa_alt": 25.862,
+    "spa_alt_geometric": 25.827,
+    "suncalc_az": 157.883,
+    "spa_az": 157.905
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 660,
+    "suncalc_alt": 26.73,
+    "spa_alt": 26.856,
+    "spa_alt_geometric": 26.823,
+    "suncalc_az": 161.619,
+    "spa_az": 161.647
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 675,
+    "suncalc_alt": 27.547,
+    "spa_alt": 27.671,
+    "spa_alt_geometric": 27.639,
+    "suncalc_az": 165.439,
+    "spa_az": 165.473
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 690,
+    "suncalc_alt": 28.177,
+    "spa_alt": 28.298,
+    "spa_alt_geometric": 28.267,
+    "suncalc_az": 169.329,
+    "spa_az": 169.369
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 705,
+    "suncalc_alt": 28.614,
+    "spa_alt": 28.732,
+    "spa_alt_geometric": 28.701,
+    "suncalc_az": 173.273,
+    "spa_az": 173.319
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 720,
+    "suncalc_alt": 28.853,
+    "spa_alt": 28.969,
+    "spa_alt_geometric": 28.938,
+    "suncalc_az": 177.251,
+    "spa_az": 177.303
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 735,
+    "suncalc_alt": 28.893,
+    "spa_alt": 29.006,
+    "spa_alt_geometric": 28.975,
+    "suncalc_az": 181.243,
+    "spa_az": 181.301
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 750,
+    "suncalc_alt": 28.732,
+    "spa_alt": 28.842,
+    "spa_alt_geometric": 28.812,
+    "suncalc_az": 185.23,
+    "spa_az": 185.292
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 765,
+    "suncalc_alt": 28.374,
+    "spa_alt": 28.481,
+    "spa_alt_geometric": 28.45,
+    "suncalc_az": 189.189,
+    "spa_az": 189.257
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 780,
+    "suncalc_alt": 27.82,
+    "spa_alt": 27.924,
+    "spa_alt_geometric": 27.892,
+    "suncalc_az": 193.103,
+    "spa_az": 193.175
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 795,
+    "suncalc_alt": 27.076,
+    "spa_alt": 27.178,
+    "spa_alt_geometric": 27.145,
+    "suncalc_az": 196.953,
+    "spa_az": 197.029
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 810,
+    "suncalc_alt": 26.15,
+    "spa_alt": 26.249,
+    "spa_alt_geometric": 26.215,
+    "suncalc_az": 200.724,
+    "spa_az": 200.804
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 825,
+    "suncalc_alt": 25.048,
+    "spa_alt": 25.146,
+    "spa_alt_geometric": 25.11,
+    "suncalc_az": 204.404,
+    "spa_az": 204.487
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 840,
+    "suncalc_alt": 23.781,
+    "spa_alt": 23.877,
+    "spa_alt_geometric": 23.839,
+    "suncalc_az": 207.983,
+    "spa_az": 208.069
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 855,
+    "suncalc_alt": 22.357,
+    "spa_alt": 22.452,
+    "spa_alt_geometric": 22.412,
+    "suncalc_az": 211.455,
+    "spa_az": 211.542
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 870,
+    "suncalc_alt": 20.788,
+    "spa_alt": 20.882,
+    "spa_alt_geometric": 20.838,
+    "suncalc_az": 214.815,
+    "spa_az": 214.904
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 885,
+    "suncalc_alt": 19.082,
+    "spa_alt": 19.177,
+    "spa_alt_geometric": 19.129,
+    "suncalc_az": 218.062,
+    "spa_az": 218.153
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 900,
+    "suncalc_alt": 17.25,
+    "spa_alt": 17.346,
+    "spa_alt_geometric": 17.294,
+    "suncalc_az": 221.197,
+    "spa_az": 221.289
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 915,
+    "suncalc_alt": 15.302,
+    "spa_alt": 15.402,
+    "spa_alt_geometric": 15.342,
+    "suncalc_az": 224.222,
+    "spa_az": 224.315
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 930,
+    "suncalc_alt": 13.247,
+    "spa_alt": 13.352,
+    "spa_alt_geometric": 13.284,
+    "suncalc_az": 227.142,
+    "spa_az": 227.235
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 945,
+    "suncalc_alt": 11.094,
+    "spa_alt": 11.209,
+    "spa_alt_geometric": 11.127,
+    "suncalc_az": 229.961,
+    "spa_az": 230.055
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 960,
+    "suncalc_alt": 8.851,
+    "spa_alt": 8.982,
+    "spa_alt_geometric": 8.882,
+    "suncalc_az": 232.686,
+    "spa_az": 232.78
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 975,
+    "suncalc_alt": 6.527,
+    "spa_alt": 6.685,
+    "spa_alt_geometric": 6.555,
+    "suncalc_az": 235.322,
+    "spa_az": 235.417
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 990,
+    "suncalc_alt": 4.129,
+    "spa_alt": 4.338,
+    "spa_alt_geometric": 4.154,
+    "suncalc_az": 237.879,
+    "spa_az": 237.974
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 1005,
+    "suncalc_alt": 1.663,
+    "spa_alt": 1.989,
+    "spa_alt_geometric": 1.686,
+    "suncalc_az": 240.362,
+    "spa_az": 240.458
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 1020,
+    "suncalc_alt": -0.863,
+    "spa_alt": -0.843,
+    "spa_alt_geometric": -0.843,
+    "suncalc_az": 242.78,
+    "spa_az": 242.877
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 1035,
+    "suncalc_alt": -3.445,
+    "spa_alt": -3.426,
+    "spa_alt_geometric": -3.426,
+    "suncalc_az": 245.142,
+    "spa_az": 245.239
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 1050,
+    "suncalc_alt": -6.075,
+    "spa_alt": -6.059,
+    "spa_alt_geometric": -6.059,
+    "suncalc_az": 247.454,
+    "spa_az": 247.552
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 1065,
+    "suncalc_alt": -8.75,
+    "spa_alt": -8.735,
+    "spa_alt_geometric": -8.735,
+    "suncalc_az": 249.727,
+    "spa_az": 249.825
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 1080,
+    "suncalc_alt": -11.464,
+    "spa_alt": -11.451,
+    "spa_alt_geometric": -11.451,
+    "suncalc_az": 251.967,
+    "spa_az": 252.067
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 1095,
+    "suncalc_alt": -14.213,
+    "spa_alt": -14.201,
+    "spa_alt_geometric": -14.201,
+    "suncalc_az": 254.186,
+    "spa_az": 254.287
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 1110,
+    "suncalc_alt": -16.992,
+    "spa_alt": -16.981,
+    "spa_alt_geometric": -16.981,
+    "suncalc_az": 256.391,
+    "spa_az": 256.494
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 1125,
+    "suncalc_alt": -19.797,
+    "spa_alt": -19.787,
+    "spa_alt_geometric": -19.787,
+    "suncalc_az": 258.593,
+    "spa_az": 258.698
+   },
+   {
+    "date": "2027-01-15",
+    "minutes": 1140,
+    "suncalc_alt": -22.623,
+    "spa_alt": -22.615,
+    "spa_alt_geometric": -22.615,
+    "suncalc_az": 260.802,
+    "spa_az": 260.909
+   }
+  ]
+ }
+}

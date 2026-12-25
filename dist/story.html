@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HeatScape · The story</title>
+<meta name="description" content="How much summer sun can a few extra minutes of walking avoid? A ten-slide story about modeling sidewalk shade in 30 US downtowns.">
+<meta name="theme-color" content="#0e0906">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="story.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
+<header class="topbar">
+  <a class="brand glass" href="index.html" aria-label="HeatScape home"><span class="dot" aria-hidden="true"></span>HeatScape</a>
+  <span class="spacer"></span>
+  <a class="pill glass hide-sm" href="shade.html?city=philadelphia">Open the map</a>
+  <button class="pill glass hide-sm" id="fullscreen" type="button" aria-label="Full screen (F)">Full screen <kbd>F</kbd></button>
+</header>
+
+<div class="stage" aria-hidden="true"><div id="map"></div></div>
+<div class="mask" aria-hidden="true"></div>
+<p class="credit" aria-hidden="true">Map data © OpenStreetMap contributors · LiDAR: NOAA, USGS 3DEP</p>
+
+<div class="legend glass" id="legend" aria-hidden="true"></div>
+<div class="clock glass" id="clock" aria-hidden="true"><b id="clockTime">8:00 AM</b><span>July 15 · Philadelphia</span><div class="sunbar"><i id="clockBar"></i></div></div>
+
+<aside class="panel glass" id="panelCities" aria-label="Sidewalk sun share by city">
+  <h3>Share of sidewalk in direct sun, 3 PM, mid-July</h3>
+  <p class="sub">Each row is one downtown. Hover a row for the numbers.</p>
+  <div class="keys"><span><i style="background:#ec7436"></i>Buildings only</span><span><i style="background:#4aa3f0"></i>Buildings and trees</span><span><i style="background:none;border:1px dashed var(--ink-3);border-radius:0;width:1px;height:12px"></i>Dashed lines: medians</span></div>
+  <svg id="dumbbell" role="img" aria-label="Dumbbell chart of the sidewalk sun share in 30 downtowns, with and without trees"></svg>
+</aside>
+
+<aside class="panel glass" id="panelChecks" aria-label="Sensitivity of the sun share">
+  <h3>How much the answer moves</h3>
+  <p class="sub">Change in the 3 PM sun share when one input changes, in percentage points, over <span data-bind="sensitivity.0.cities">30</span> downtowns. Hover a row for the range.</p>
+  <svg id="sensitivity" role="img" aria-label="Bar chart of how the sun share changes when model inputs change"></svg>
+</aside>
+
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<main class="deck" id="deck" aria-roledescription="slide deck">
+
+  <section class="slide" data-scene="us" data-title="Find the shadier way" aria-roledescription="slide">
+    <div class="label key">HeatScape · 30 US downtowns</div>
+    <h1>Find the shadier way.</h1>
+    <p>HeatScape maps where buildings and trees shade the sidewalks of 30 US downtowns, every 15 minutes, and finds walks that trade a few extra minutes for less direct sun.</p>
+    <p class="source">Terry · MUSA 5500 Geospatial Data Science in Python, University of Pennsylvania, 2026</p>
+    <div class="hint" aria-hidden="true"><span class="mouse"></span>Scroll, swipe or press → to begin</div>
+  </section>
+
+  <section class="slide" data-scene="us-heat" data-title="The stakes" aria-roledescription="slide">
+    <div class="label risk">1 · The stakes</div>
+    <h2>Heat deaths have more than doubled.</h2>
+    <span class="big risk"><span data-count="heat.deaths2023">2,325</span></span>
+    <span class="big-cap">US heat deaths in 2023</span>
+    <p>US deaths in 2023 with heat listed as an underlying or contributing cause, <strong><span data-bind="heat.increase">117</span>% more than in 1999</strong>. On a hot afternoon, the sidewalk you choose decides how much of a walk you spend in direct sun.</p>
+    <p class="source">Howard et al., “Trends of Heat-Related Deaths in the US, 1999–2023,” <em>JAMA</em> (2024), from CDC WONDER death certificates.</p>
+  </section>
+
+  <section class="slide" data-scene="route-fast" data-title="The problem" aria-roledescription="slide">
+    <div class="label risk">2 · The problem</div>
+    <h2>The fastest walk is often the sunniest.</h2>
+    <span class="big risk"><span data-count="walkSummary.fastSun" data-fmt="1">15.7</span><small> min</small></span>
+    <span class="big-cap">in direct sun on the fastest walk</span>
+    <p>Philadelphia Museum of Art to the Liberty Bell, 3 PM on July 15: the fastest route takes <strong><span data-bind="walkSummary.fastMinutes" data-fmt="1">45.4</span> minutes</strong>, and <span data-bind="walkSummary.fastSunShare" data-fmt="pct">35%</span> of that time is in direct sun.</p>
+    <p class="source">HeatScape model: OpenStreetMap streets and buildings, NOAA 2022 LiDAR trees, sun position every 15 minutes.</p>
+  </section>
+
+  <section class="slide wide" data-scene="route-tradeoff" data-title="Key finding" aria-roledescription="slide">
+    <div class="label key">3 · Key finding</div>
+    <h2>Two more minutes cut the sun in half.</h2>
+    <p>Walking <strong><span data-bind="walkSummary.halfExtra" data-fmt="1">1.8</span> extra minutes</strong> drops direct sun from <span data-bind="walkSummary.fastSun" data-fmt="1">15.7</span> to <strong><span data-bind="walkSummary.halfSun" data-fmt="1">7.3</span> minutes</strong>. After that, each extra minute buys less: <span data-bind="walkSummary.maxExtra" data-fmt="1">9.2</span> extra minutes still leave <span data-bind="walkSummary.maxSun" data-fmt="1">5.7</span>.</p>
+    <div class="figure" id="tradeoffFigure"><svg id="tradeoff" viewBox="0 0 560 230" role="img" aria-label="Line chart: minutes in direct sun against extra walking minutes"></svg></div>
+    <p class="source">Each point is a route the map finds for a bigger time budget; same walk, date and time. Hover a point for its numbers.</p>
+  </section>
+
+  <section class="slide" data-scene="cities" data-title="The evidence" aria-roledescription="slide">
+    <div class="label">4 · The evidence</div>
+    <h2>Trees decide how sunny a downtown is.</h2>
+    <p>At 3 PM in mid-July, buildings alone leave a median of <strong><span data-bind="median.sunBuildings" data-fmt="pct">87%</span></strong> of sidewalk length in direct sun across the 30 downtowns. With LiDAR-mapped trees, the median falls to <strong><span data-bind="median.sun" data-fmt="pct">51%</span></strong>.</p>
+    <p class="source">Share of modeled sidewalk length in direct sun inside each study area, July 15, 3 PM local daylight time.</p>
+  </section>
+
+  <section class="slide" data-scene="data" data-title="The data" aria-roledescription="slide">
+    <div class="label">5 · The data</div>
+    <h2>18 billion laser points, one Python pipeline.</h2>
+    <div class="stats">
+      <div class="stat"><b data-count="totals.lidar_points" data-fmt="billions">18.6B</b><span>LiDAR points read</span></div>
+      <div class="stat"><b data-count="totals.buildings" data-fmt="int">738,639</b><span>buildings with heights</span></div>
+      <div class="stat"><b data-count="totals.trees" data-fmt="millions">1.73M</b><span>tree crowns</span></div>
+      <div class="stat"><b data-count="totals.km" data-fmt="int">57,274</b><span>km of streets and paths</span></div>
+    </div>
+    <p>OSMnx builds each walking network from OpenStreetMap. LiDAR from USGS 3DEP and NOAA gives building and tree heights; a random forest fills the heights LiDAR misses.</p>
+    <p class="source">Each city: one command, <code>python -m pipeline.build_city &lt;city&gt;</code>, run on GitHub Actions.</p>
+  </section>
+
+  <section class="slide" data-scene="model" data-title="The model" aria-roledescription="slide">
+    <div class="label">6 · The model</div>
+    <h2>Shadows, every 15 minutes.</h2>
+    <p>For each sun position, every building and tree is swept away from the sun by its height ÷ tan(sun altitude) onto a 2 m grid. Each street is sampled every 5 m on both sidewalks, never inside a building.</p>
+    <p>Routes use the shade at the minute the walker reaches each street, so a long walk sees the shadows move.</p>
+    <p class="source">Sun position: SunCalc. Flat ground and a clear sky are assumed.</p>
+  </section>
+
+  <section class="slide" data-scene="checks" data-title="Validation" aria-roledescription="slide">
+    <div class="label key">7 · Validation</div>
+    <h2>Checked before trusted.</h2>
+    <ul class="checks">
+      <li><strong>Same answer twice.</strong> A separate Python version of the shade model gives the browser's sun share on every street segment tested: three cities, four sun positions.</li>
+      <li><strong>Missing heights.</strong> A random forest fills building heights that OpenStreetMap and LiDAR lack. Its cross-validated error is <span data-bind="maeRange.0" data-fmt="1">1.8</span> to <span data-bind="maeRange.1" data-fmt="1">11.8</span> m, depending on the city.</li>
+      <li><strong>Inputs.</strong> Building heights 10% off move the 3 PM sun share by about <span data-bind="sensSummary.buildings" data-fmt="1">0.6</span> points, tree heights 20% off by <span data-bind="sensSummary.treeHeights" data-fmt="1">1.3</span>. Crown outlines 1 m off move it by <span data-bind="sensSummary.crowns" data-fmt="1">5.7</span>: the input to get right.</li>
+      <li><strong>Data audit.</strong> LiDAR gaps in Miami and Atlanta filled from more surveys; sidewalk points that fell inside buildings on narrow streets moved back onto the street.</li>
+      <li class="todo"><strong>Still to do:</strong> compare with shade observed on the street (field kit ready).</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-scene="limits" data-title="Limits" aria-roledescription="slide">
+    <div class="label risk">8 · Limits</div>
+    <h2>What the model does not see.</h2>
+    <ul class="limits">
+      <li>Clouds and temperature: this is direct sun under a clear sky, not a heat forecast.</li>
+      <li>Awnings, arcades, scaffolding and hills.</li>
+      <li>Summer leaves: most LiDAR is flown before leaf-out, so crowns look thinner than in July.</li>
+      <li>Real sidewalks: their position is estimated from the street type.</li>
+      <li>Gaps in OpenStreetMap footprints and heights.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-scene="end" data-title="Try it" aria-roledescription="slide">
+    <div class="label key">Try it</div>
+    <h2>Pick a city, pick a walk.</h2>
+    <p>Open the same walk on the map, drag the clock, and watch the shadier route change through the afternoon.</p>
+    <div class="cta">
+      <a class="btn primary" id="tryWalk" href="shade.html?city=philadelphia">Open this walk</a>
+      <a class="btn" href="index.html">Choose a city</a>
+      <a class="btn" href="https://github.com/terryboxuanxu/Geospatial-Heatscape">Code and methods</a>
+    </div>
+    <p class="source">Terry · MUSA 5500, University of Pennsylvania. Data: OpenStreetMap contributors (ODbL), USGS 3DEP, NOAA Office for Coastal Management.</p>
+  </section>
+
+</main>
+
+<nav class="dots" id="dots" aria-label="Slides"></nav>
+<nav class="pager glass" aria-label="Slide navigation">
+  <button type="button" id="prev">Previous</button>
+  <span class="count" id="count" aria-live="polite"><b>1</b> / 10</span>
+  <button type="button" id="next">Next</button>
+</nav>
+<p class="loading" id="loading">Loading map…</p>
+
+<noscript><p style="position:fixed;inset:auto 24px 24px;z-index:30;color:#e2d5c4">This story needs JavaScript. The map itself is at <a href="index.html">HeatScape</a>.</p></noscript>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/SplitText.min.js"></script>
+<script src="story.js"></script>
+</body>
+</html>

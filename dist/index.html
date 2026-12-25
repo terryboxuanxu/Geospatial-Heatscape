@@ -115,10 +115,17 @@ body>footer{border:0;margin:0;justify-content:center}
 @media(max-width:760px){.hero{padding-top:calc(var(--header-h) + 18px)}.hero-copy{margin-top:auto;margin-bottom:22px}.hero-copy h1{font-size:40px}.hero-copy p{font-size:15px}.rail-nav{display:none}.folder{width:68vw}.rail{gap:14px}}
 @media(hover:none){.folder:hover{transform:none}.folder .go{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.folder,.folder img{transition:none}}
+/* Entrance: the hero is hidden for a moment only when the intro animation will run (html.intro). */
+html.intro .hero-copy > *, html.intro .rail-head, html.intro .rail-foot, html.intro .folder { visibility: hidden; }
+.hero-copy h1 .w-mask { padding: 0 .06em .14em 0; margin: 0 -.06em -.14em 0; vertical-align: top; }
+.glass-panel.reveal { opacity: 0; transform: translateY(36px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .8, .2, 1); }
+.glass-panel.reveal.in { opacity: 1; transform: none; }
+@media(prefers-reduced-motion:reduce){.glass-panel.reveal{opacity:1;transform:none;transition:none}}
 </style>
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');</script>
 </head>
 <body data-season="summer">
-<header class="hs-header on-image"><a class="hs-brand" href="./" aria-label="HeatScape home"><svg class="hs-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="ring" cx="16" cy="16" r="12.5"/><circle class="dot" cx="16" cy="16" r="7"/></svg>HeatScape</a><a class="hs-link on-dark" href="explore.html">All cities</a></header>
+<header class="hs-header on-image"><a class="hs-brand" href="./" aria-label="HeatScape home"><svg class="hs-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="ring" cx="16" cy="16" r="12.5"/><circle class="dot" cx="16" cy="16" r="7"/></svg>HeatScape</a><a class="hs-link on-dark" href="story.html">The story</a><a class="hs-link on-dark" href="explore.html">All cities</a></header>
 <div id="map" aria-hidden="true"></div>
 <div class="tint" aria-hidden="true"></div>
 <div class="shade-veil" aria-hidden="true"></div>
@@ -131,7 +138,7 @@ body>footer{border:0;margin:0;justify-content:center}
     </div>
     <div class="rail-head"><span class="eyebrow">Pick a city</span><div class="rail-nav"><button type="button" id="railPrev" aria-label="Previous cities">←</button><button type="button" id="railNext" aria-label="Next cities">→</button></div></div>
     <div class="rail" id="rail" role="list" aria-label="Cities"></div>
-    <div class="rail-foot"><a class="text-link" href="explore.html">See all thirty as a grid</a><a class="text-link" href="#how">How it works</a></div>
+    <div class="rail-foot"><a class="text-link" href="story.html">The story in ten slides</a><a class="text-link" href="explore.html">See all thirty as a grid</a><a class="text-link" href="#how">How it works</a></div>
   </section>
 
   <section class="glass" id="how" aria-label="How it works">
@@ -150,6 +157,8 @@ body>footer{border:0;margin:0;justify-content:center}
 </main>
 <footer>Satellite imagery © Esri and contributors · Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></footer>
 <script src="site.js?v=0159f65"></script>
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/SplitText.min.js"></script>
 <script src="vendor/maplibre-gl.js?v=0159f65"></script>
 <script>
 // Full-US satellite background. Non-interactive: the page scrolls, the map stays fixed behind it.
@@ -220,7 +229,36 @@ map.on('load', () => {
   next.onclick = () => rail.scrollBy({left: step(), behavior: 'smooth'});
   const ends = () => { prev.disabled = rail.scrollLeft < 8; next.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8; };
   rail.addEventListener('scroll', ends, {passive: true}); ends();
-})().catch(() => { document.querySelector('.rail-head').hidden = true; });
+})().catch(() => { document.querySelector('.rail-head').hidden = true; }).finally(intro);
+
+// Entrance (GSAP, vendored): the title rises word by word, then the city folders deal in from the right.
+function intro() {
+  const root = document.documentElement;
+  if (!root.classList.contains('intro')) return;
+  const show = () => root.classList.remove('intro');
+  if (!window.gsap) { show(); return; }
+  const copy = [...document.querySelectorAll('.hero-copy > *')];
+  const title = document.getElementById('heroTitle');
+  document.fonts.ready.then(() => {
+    const split = window.SplitText ? (gsap.registerPlugin(SplitText), SplitText.create(title, {type: 'words', mask: 'words', wordsClass: 'w'})) : null;
+    show();
+    const tl = gsap.timeline({defaults: {ease: 'power3.out'}});
+    tl.from(copy.filter(n => n !== title), {autoAlpha: 0, y: 18, duration: .8, stagger: .12}, .1);
+    if (split) tl.fromTo(split.words, {yPercent: 115}, {yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .06}, 0);
+    tl.from(['.rail-head', '.rail-foot'], {autoAlpha: 0, y: 14, duration: .6, stagger: .1}, .5);
+    tl.from('.folder', {autoAlpha: 0, x: 80, rotate: 2.5, duration: .9, ease: 'expo.out', stagger: .05, clearProps: 'transform,opacity,visibility'}, .55);
+  });
+  setTimeout(show, 2500);  // never leave the hero hidden if something fails
+}
+// "How it works" slides up when it scrolls into view.
+(() => {
+  const panel = document.querySelector('.glass-panel');
+  if (!panel || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  panel.classList.add('reveal');
+  new IntersectionObserver((entries, obs) => {
+    if (entries.some(e => e.isIntersecting)) { panel.classList.add('in'); obs.disconnect(); }
+  }, {threshold: .2}).observe(panel);
+})();
 </script>
 </body>
 </html>

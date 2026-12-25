@@ -88,4 +88,18 @@ test('close-up view is sharper and inside the area frame', () => {
   const r = engine.shadeSlot(southSun, true, 'picture', v).geometry.raster;
   assert.ok(r.data.some(x => x === 2));
 });
+test('sidewalk points never fall inside a building', () => {
+  // One street along y = 0 with a 6 m sidewalk offset; a low building starts only 3 m north of the centreline,
+  // so its sidewalk points would land inside the footprint. They must be moved back onto the street.
+  const near = [[10, 3], [90, 3], [90, 40], [10, 40], [10, 3]].map(p => ll(...p));
+  const one = Engine.create({
+    meta: {bounds: [...ll(-50, -50), ...ll(150, 150)]}, names: ['Test St'],
+    edges: [['a', 'b', ...ll(0, 0), ...ll(100, 0), 6, 0]],
+    buildings: {type: 'FeatureCollection', features: [{type: 'Feature', properties: {height: 10}, geometry: {type: 'Polygon', coordinates: [near]}}]},
+    trees: {type: 'FeatureCollection', features: []},
+  });
+  // With the sun in the south the building's shadow falls north, away from the street: both sidewalks are in sun.
+  const s = one.shadeSlot(southSun, true, false);
+  assert.ok(Math.min(s.left[0], s.right[0]) > 0.9, 'both sidewalks should be sunny: ' + s.left[0] + ', ' + s.right[0]);
+});
 console.log(`${passed} engine checks passed`);

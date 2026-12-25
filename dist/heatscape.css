@@ -263,6 +263,20 @@ details.panel[open] summary::after { content: '–'; }
 .sun-title strong { display: inline-block; font: 600 20px Manrope, Arial, sans-serif; margin-top: 3px; }
 .timezone { font-size: 10px; margin-left: 6px; color: var(--muted); }
 .timeline { flex: 1; min-width: 80px; }
+.play-day { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; transition: background-color .15s, transform .15s; }
+.play-day:hover { transform: scale(1.06); }
+.play-day svg { width: 16px; height: 16px; fill: currentColor; grid-area: 1 / 1; }
+.play-day .i-pause, .play-day[aria-pressed="true"] .i-play { display: none; }
+.play-day[aria-pressed="true"] .i-pause { display: block; }
+.play-day[aria-pressed="true"] { background: var(--route-better); border-color: var(--route-better); color: #fff;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--route-better) 45%, transparent); animation: pulse-ring 1.6s ease-out infinite; }
+@keyframes pulse-ring { to { box-shadow: 0 0 0 10px transparent; } }
+/* New results slide in one after another. */
+#results > * { animation: rise .45s cubic-bezier(.2, .8, .2, 1) both; }
+#results > :nth-child(2) { animation-delay: .06s; } #results > :nth-child(3) { animation-delay: .12s; }
+#results > :nth-child(4) { animation-delay: .18s; } #results > :nth-child(n+5) { animation-delay: .24s; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 .timeline input { margin-top: 0; }
 .date-field { border-left: 1px solid var(--line); padding-left: 18px; }
 .date-field input { display: block; background: transparent; border: 0; color: var(--ink); font-size: 12px; margin-top: 7px; max-width: 140px; }

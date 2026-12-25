@@ -8,6 +8,7 @@ const empty = fc([]);
 const WALK = 80.4672; // meters per minute (3 mph)
 const css = name => getComputedStyle(document.body).getPropertyValue(name).trim() || '#888';
 const cityBounds = CITY.bounds;
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const center = [(cityBounds[0][0] + cityBounds[1][0]) / 2, (cityBounds[0][1] + cityBounds[1][1]) / 2];
 
 // ---------- units (U16) ----------
@@ -218,7 +219,11 @@ if (map) {
       useLocation(picking, `Pin at ${point[1].toFixed(5)}, ${point[0].toFixed(5)}`, point);
       stopPicking();
     });
-    map.fitBounds(cityBounds, {padding: viewPad(24), duration: 0});
+    if (still() || location.search.includes('from=')) map.fitBounds(cityBounds, {padding: viewPad(24), duration: 0});
+    else {  // arrive from a little further out, so the city settles into place
+      map.jumpTo({center, zoom: Math.max(10, map.cameraForBounds(cityBounds, {padding: viewPad(24)}).zoom - 1.6)});
+      map.fitBounds(cityBounds, {padding: viewPad(24), duration: 1800, easing: t => 1 - Math.pow(1 - t, 3)});
+    }
     mapReady = true;
     paintColors();
     loading(dataReady ? 'stepShade' : 'stepData');
@@ -434,6 +439,7 @@ function departure(hour) {
 const useTrees = () => season === 'summer' && $('treeShade').checked && !$('treeShade').disabled;
 
 function setSeason(next, quiet) {
+  if (!quiet) stopDay();
   season = next;
   const winter = next === 'winter', s = SEASONS[next];
   document.body.dataset.season = next;
@@ -580,7 +586,7 @@ async function calculate(zoom = false) {
     if (version !== routeVersion) return;
     result = out.result;
     if (!result.mid && selected === 'mid') selected = 'best';
-    drawRoutes();
+    drawRoutes(true);
     renderResults();
     saveToUrl();
     if (zoom) fitRoute();
@@ -594,13 +600,43 @@ async function calculate(zoom = false) {
 function lineFeatures(route) {
   return fc(route.parts.map(p => ({type: 'Feature', properties: {sun: p.sun}, geometry: {type: 'LineString', coordinates: p.coords}})));
 }
-function drawRoutes() {
+let drawing = 0;
+function drawRoutes(animate = false) {
+  const shown = {};
   for (const key of ['fast', 'mid', 'best']) {
     const r = result[key];
-    const show = r && (key === 'fast' || !same(r, result.fast));
-    map.getSource('route-' + key).setData(show ? lineFeatures(r) : empty);
+    shown[key] = r && (key === 'fast' || !same(r, result.fast)) ? r : null;
+    map.getSource('route-' + key).setData(shown[key] && !(animate && !still()) ? lineFeatures(shown[key]) : empty);
   }
   styleRoutes();
+  if (!animate || still()) return;
+  // New result: the lines grow from the start to the destination in about a second.
+  const run = ++drawing, t0 = performance.now(), dur = 1100;
+  const frame = now => {
+    if (run !== drawing || !result) return;
+    const t = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - t, 3);
+    for (const key of ['fast', 'mid', 'best']) if (shown[key]) map.getSource('route-' + key).setData(partialLine(shown[key], k));
+    if (t < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+// The first `share` of a route, by length, as line features colored by sun.
+function partialLine(route, share) {
+  if (share >= 1) return lineFeatures(route);
+  const total = route.parts.reduce((a, p) => a + p.length, 0), upto = total * share, out = [];
+  let walked = 0;
+  for (const p of route.parts) {
+    if (walked >= upto) break;
+    let coords = p.coords;
+    if (walked + p.length > upto) {
+      const keep = (upto - walked) / (p.length || 1), n = coords.length - 1, cut = keep * n, i = Math.floor(cut), f = cut - i;
+      coords = coords.slice(0, i + 1);
+      if (i < n) coords.push([coords[i][0] + (p.coords[i + 1][0] - coords[i][0]) * f, coords[i][1] + (p.coords[i + 1][1] - coords[i][1]) * f]);
+    }
+    if (coords.length > 1) out.push({type: 'Feature', properties: {sun: p.sun}, geometry: {type: 'LineString', coordinates: coords}});
+    walked += p.length;
+  }
+  return fc(out);
 }
 const same = (x, y) => x && y && Math.abs(x.length - y.length) < .5 && Math.abs(x.exposure - y.exposure) < .5;
 function clearRoute() {
@@ -669,8 +705,21 @@ function renderResults() {
      <button type="button" class="swap" id="share">Copy a link to this route</button>`;
   for (const button of document.querySelectorAll('.route-card')) button.onclick = () => select(button.dataset.route);
   $('share').onclick = share;
+  if (better) countUp(document.querySelector('.result-hero .big'), gain);
   select(selected);
   status(`Walking at 3 mph${winter ? '' : ', leaving at ' + $('timeLabel').textContent}.`);
+}
+// The headline number counts up from zero (its first text node; the unit label stays put).
+function countUp(node, value) {
+  const text = node && node.firstChild;
+  if (!text || text.nodeType !== 3 || still()) return;
+  const t0 = performance.now(), dur = 700;
+  const frame = now => {
+    const t = Math.min(1, (now - t0) / dur);
+    text.textContent = minutes(value * (1 - Math.pow(1 - t, 3))) + ' ';
+    if (t < 1 && text.isConnected) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }
 function select(key) {
   if (!result || !result[key]) key = 'fast';
@@ -837,11 +886,36 @@ $('calculate').onclick = async () => {
 $('detour').addEventListener('input', detourLabel);
 $('detour').addEventListener('change', () => calculate());
 $('detourAuto').addEventListener('change', () => { detourLabel(); calculate(); });
-$('time').addEventListener('input', () => { clock(); refreshShade(); });
+$('time').addEventListener('input', event => { if (event.isTrusted) stopDay(); clock(); refreshShade(); });
 $('time').addEventListener('change', () => calculate());
 $('date').addEventListener('change', () => { refreshShade(); calculate(); });
 $('treeShade').addEventListener('change', () => { refreshShade(); calculate(); });
 $('pauseToggle').addEventListener('change', updatePause);
+// Play the day: step the clock 15 minutes at a time, as fast as the shade can be drawn.
+let playingDay = 0;
+async function playDay() {
+  const run = ++playingDay, slider = $('time');
+  $('playDay').setAttribute('aria-pressed', 'true');
+  $('playDay').setAttribute('aria-label', 'Pause the day');
+  while (run === playingDay) {
+    const t0 = performance.now();
+    const next = +slider.value + .25;
+    slider.value = next > +slider.max ? slider.min : next;
+    clock();
+    await refreshShade();
+    if (run !== playingDay) break;
+    await new Promise(resolve => setTimeout(resolve, Math.max(0, 260 - (performance.now() - t0))));
+  }
+}
+function stopDay() {
+  if (!playingDay || $('playDay').getAttribute('aria-pressed') !== 'true') return;
+  ++playingDay;
+  $('playDay').setAttribute('aria-pressed', 'false');
+  $('playDay').setAttribute('aria-label', 'Play the day');
+  calculate();
+}
+$('playDay').onclick = () => ($('playDay').getAttribute('aria-pressed') === 'true' ? stopDay() : ready && playDay());
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopDay(); });
 $('cityOverview').onclick = () => map && map.fitBounds(cityBounds, {padding: viewPad(24), duration: 600});
 $('reset').onclick = () => map && fitRoute();
 function setUnits(next) {

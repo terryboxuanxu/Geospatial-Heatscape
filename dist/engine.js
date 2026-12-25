@@ -4,7 +4,8 @@
  *   - every building and tree crown is swept away from the sun by height / tan(elevation)
  *     (capped at 400 m); the shadow pieces are scan-filled into a sparse 2 m grid;
  *   - each street segment is sampled every 5 m on both sidewalks (offset from the
- *     centerline by the segment's sidewalk distance) and gets the sunlit share per side.
+ *     centerline by the segment's sidewalk distance, pulled back out of any building
+ *     footprint) and gets the sunlit share per side.
  * Routing: time-dependent Dijkstra. The sun is updated as the walk goes on: shade is
  * computed for 15-minute slots after departure, and each segment uses the slot in which
  * the walker reaches it. On each segment the walker takes the better sidewalk
@@ -215,6 +216,34 @@ function create(data) {
   for (const e of edges) for (const [x, y] of [e.P, e.Q]) { if (x < bx0) bx0 = x; if (y < by0) by0 = y; if (x > bx1) bx1 = x; if (y > by1) by1 = y; }
   const gridBounds = [bx0 - 450, by0 - 450, bx1 + 450, by1 + 450];
 
+  // ---- sidewalk sample points ----
+  // Each segment is sampled every 5 m on both sides, at the segment's sidewalk offset (from
+  // its street type, or its width or lanes tags). On narrow streets that offset can put the
+  // walking line inside the buildings, where it would be shade at every hour. So each
+  // sample is moved back toward the centreline in 0.5 m steps until it is outside every
+  // building footprint (a footpath sample stays on the path, even indoors).
+  // Offsets are kept per sample and side in decimetres.
+  const sampleStart = new Uint32Array(edges.length + 1);
+  for (const e of edges) sampleStart[e.id + 1] = sampleStart[e.id] + Math.max(1, Math.ceil(e.length / SAMPLE_M));
+  const offsetLeft = new Uint8Array(sampleStart[edges.length]), offsetRight = new Uint8Array(sampleStart[edges.length]);
+  {
+    const footprints = new Grid(gridBounds);
+    for (const {ring} of buildings) footprints.fillPolygon(ring);
+    const clear = (x, y, nx, ny, dm) => {
+      while (dm > 0 && footprints.hit(x + nx * (dm / 10), y + ny * (dm / 10))) dm = Math.max(0, dm - 5);
+      return dm;
+    };
+    for (const e of edges) {
+      const k = sampleStart[e.id + 1] - sampleStart[e.id], dm = Math.round(e.w * 10);
+      for (let i = 0; i < k; i++) {
+        const t = (i + .5) / k;
+        const x = e.P[0] + t * (e.Q[0] - e.P[0]), y = e.P[1] + t * (e.Q[1] - e.P[1]);
+        offsetLeft[sampleStart[e.id] + i] = clear(x, y, e.nx, e.ny, dm);
+        offsetRight[sampleStart[e.id] + i] = clear(x, y, -e.nx, -e.ny, dm);
+      }
+    }
+  }
+
   // ---- shade for one sun position ----
   // wantGeometry: 'picture' = only the map image (no street numbers), the quick answer for
   // the map; `view` is the picture's frame (the whole area, or a close-up from viewFor).
@@ -254,13 +283,14 @@ function create(data) {
     sweep(buildings, geometry && geometry.buildings);
     if (pictureOnly) return {left: null, right: null, night: false, geometry: finishRaster(picture, true, view)};
     for (const e of edges) {
-      const k = Math.max(1, Math.ceil(e.length / SAMPLE_M));
+      const s0 = sampleStart[e.id], k = sampleStart[e.id + 1] - s0;
       let sl = 0, sr = 0;
       for (let i = 0; i < k; i++) {
         const t = (i + .5) / k;
         const x = e.P[0] + t * (e.Q[0] - e.P[0]), y = e.P[1] + t * (e.Q[1] - e.P[1]);
-        if (!grid.hit(x + e.nx * e.w, y + e.ny * e.w)) sl++;
-        if (!grid.hit(x - e.nx * e.w, y - e.ny * e.w)) sr++;
+        const offL = offsetLeft[s0 + i] / 10, offR = offsetRight[s0 + i] / 10;
+        if (!grid.hit(x + e.nx * offL, y + e.ny * offL)) sl++;
+        if (!grid.hit(x - e.nx * offR, y - e.ny * offR)) sr++;
       }
       left[e.id] = sl / k;
       right[e.id] = sr / k;
