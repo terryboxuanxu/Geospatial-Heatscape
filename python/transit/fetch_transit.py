@@ -13,6 +13,7 @@ Sources (all public, no key needed)
   SEPTA Trolley Stop Summary       Summer 2025
   Bus transit shelters             City of Philadelphia and Intersection (OpenDataPhilly)
   ACS 2020-2024 5-year             Philadelphia County tracts: vehicles, poverty, age, commute mode
+                                   (Census Data API; if it refuses, the table-based summary file)
   Cartographic boundary tracts     Census Bureau, 2024
 
 Outputs (analysis/data/transit/)
@@ -35,8 +36,6 @@ import time
 import traceback
 import zipfile
 from pathlib import Path
-
-from urllib.parse import quote, urlencode
 
 import pandas as pd
 import requests
@@ -297,27 +296,106 @@ def fetch_shelters(box):
 
 
 # ---------------------------------------------------------------------------------------- ACS
-def fetch_acs():
+def _acs_frame(df: pd.DataFrame, year: int, method: str, url: str) -> None:
+    """Rename the ACS columns, write acs_tracts.csv and record the source."""
+    df = df.rename(columns={f"{v}{s}": f"{name}_{s.lower()}" for v, name in ACS_VARS.items() for s in ("E", "M")})
+    df = df.sort_values("GEOID").reset_index(drop=True)
+    df.to_csv(OUT / "acs_tracts.csv", index=False)
+    sources["acs"] = {"url": url, "year": year, "survey": f"ACS {year - 4}-{year} 5-year", "method": method,
+                      "tracts": int(len(df)), "variables": ACS_VARS}
+    log(f"ACS {year} ({method}): {len(df)} tracts")
+
+
+def acs_from_api(year: int) -> None:
+    """The Census Data API. Without a key it allows a limited number of calls per IP and day, and
+    GitHub's runners share IPs, so a refusal here is expected now and then."""
+    url = f"https://api.census.gov/data/{year}/acs/acs5"
     variables = [f"{v}{s}" for v in ACS_VARS for s in ("E", "M")]
+    params = {"get": "NAME," + ",".join(variables), "for": "tract:*", "in": "state:42 county:101"}
+    r = get(url, params=params)
+    try:
+        rows = r.json()
+    except ValueError:
+        raise RuntimeError(f"HTTP {r.status_code}, {r.headers.get('content-type')}, {len(r.content)} bytes: "
+                           f"{r.text[:300]!r}") from None
+    df = pd.DataFrame(rows[1:], columns=rows[0])
+    df["GEOID"] = df.state + df.county + df.tract
+    _acs_frame(df[["GEOID", "NAME", *variables]], year, "Census Data API", url)
+
+
+SUMMARY_FILE = ("https://www2.census.gov/programs-surveys/acs/summary_file/{year}/table-based-SF/data/5YRData/"
+                "acsdt5y{year}-{table}.dat")
+TRACT_PREFIX = "1400000US42101"  # summary level 140 (tract), Pennsylvania (42), Philadelphia County (101)
+
+
+def parse_summary_file(lines, cells: list[str]) -> pd.DataFrame:
+    """Read one table of the ACS table-based summary file (one row per geography, delimited text with
+    GEO_ID and columns like B08201_E002 / B08201_M002) and keep the Philadelphia County tracts.
+    `lines` yields bytes; `cells` are variables such as "B08201_002"."""
+    lines = iter(lines)
+    header = next(lines).decode("utf-8-sig").strip()
+    delim = "|" if "|" in header else ","
+    cols = [c.strip().upper() for c in header.split(delim)]
+    geo = cols.index("GEO_ID")
+    pick = {}
+    for v in cells:
+        table, line = v.split("_")
+        for s in ("E", "M"):
+            names = [f"{table}_{s}{line.zfill(3)}", f"{table}_{line.zfill(3)}{s}"]
+            found = [cols.index(n) for n in names if n in cols]
+            if not found:
+                raise KeyError(f"{v}{s} not in the summary file header ({cols[:6]} ...)")
+            pick[f"{v}{s}"] = found[0]
+    prefix = TRACT_PREFIX.encode()
+    rows = []
+    for raw in lines:
+        if prefix not in raw:
+            continue
+        parts = raw.decode("utf-8", "replace").rstrip("\r\n").split(delim)
+        if parts[geo].startswith(TRACT_PREFIX):
+            rows.append([parts[geo], *(parts[i].strip() for i in pick.values())])
+    df = pd.DataFrame(rows, columns=["GEO_ID", *pick])
+    return df.set_index("GEO_ID")
+
+
+def acs_from_summary_file(year: int) -> None:
+    """The ACS table-based summary file on www2.census.gov: one national file per table, streamed
+    and filtered to Philadelphia County tracts. No key or call limit."""
+    tables = sorted({v.split("_")[0] for v in ACS_VARS})
+    frames, urls = [], []
+    for table in tables:
+        url = SUMMARY_FILE.format(year=year, table=table.lower())
+        cells = [v for v in ACS_VARS if v.split("_")[0] == table]
+        for i in range(3):
+            try:
+                with session.get(url, stream=True, timeout=600) as r:
+                    r.raise_for_status()
+                    frames.append(parse_summary_file(r.iter_lines(chunk_size=1 << 20), cells))
+                break
+            except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError) as e:
+                if i == 2:
+                    raise
+                log(f"  retry {table} after {e}")
+                time.sleep(10 * 2 ** i)
+        urls.append(url)
+        log(f"  {table}: {len(frames[-1])} Philadelphia tracts")
+    df = pd.concat(frames, axis=1).reset_index()
+    df["GEOID"] = df.GEO_ID.str[-11:]
+    df = df.drop(columns="GEO_ID")
+    _acs_frame(df[["GEOID", *[c for c in df.columns if c != "GEOID"]]], year, "table-based summary file",
+               SUMMARY_FILE.format(year=year, table="<table>"))
+
+
+def fetch_acs():
     last = None
     for year in ACS_YEARS:
-        url = f"https://api.census.gov/data/{year}/acs/acs5"
-        try:
-            query = urlencode({"get": "NAME," + ",".join(variables), "for": "tract:*", "in": "state:42 county:101"},
-                              quote_via=quote, safe=":,*")
-            r = get(f"{url}?{query}")
-            rows = r.json()
-            df = pd.DataFrame(rows[1:], columns=rows[0])
-            df["GEOID"] = df.state + df.county + df.tract
-            df = df.rename(columns={f"{v}{s}": f"{name}_{s.lower()}" for v, name in ACS_VARS.items() for s in ("E", "M")})
-            df.to_csv(OUT / "acs_tracts.csv", index=False)
-            sources["acs"] = {"url": url, "year": year, "survey": f"ACS {year - 4}-{year} 5-year",
-                              "tracts": int(len(df)), "variables": ACS_VARS}
-            log(f"ACS {year}: {len(df)} tracts")
-            return
-        except Exception as e:
-            last = e
-            log(f"  ACS {year} failed:", e)
+        for method in (acs_from_api, acs_from_summary_file):
+            try:
+                method(year)
+                return
+            except Exception as e:
+                last = e
+                log(f"  ACS {year} {method.__name__} failed: {type(e).__name__}: {e}")
     raise RuntimeError(str(last))
 
 
