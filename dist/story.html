@@ -76,7 +76,7 @@
   <section class="slide wide" data-scene="route-tradeoff" data-title="Key finding" aria-roledescription="slide">
     <div class="label key">3 · Key finding</div>
     <h2>Two more minutes cut the sun in half.</h2>
-    <p>Walking <strong><span data-bind="walkSummary.halfExtra" data-fmt="1">1.8</span> extra minutes</strong> drops direct sun from <span data-bind="walkSummary.fastSun" data-fmt="1">15.7</span> to <strong><span data-bind="walkSummary.halfSun" data-fmt="1">7.3</span> minutes</strong>. After that, each extra minute buys less: <span data-bind="walkSummary.maxExtra" data-fmt="1">9.1</span> extra minutes still leave <span data-bind="walkSummary.maxSun" data-fmt="1">5.6</span>.</p>
+    <p>Walking <strong><span data-bind="walkSummary.halfExtra" data-fmt="1">1.8</span> extra minutes</strong> drops direct sun from <span data-bind="walkSummary.fastSun" data-fmt="1">15.7</span> to <strong><span data-bind="walkSummary.halfSun" data-fmt="1">7.3</span> minutes</strong>. After that, each extra minute buys less: <span data-bind="walkSummary.maxExtra" data-fmt="1">9.2</span> extra minutes still leave <span data-bind="walkSummary.maxSun" data-fmt="1">5.7</span>.</p>
     <div class="figure" id="tradeoffFigure"><svg id="tradeoff" viewBox="0 0 560 230" role="img" aria-label="Line chart: minutes in direct sun against extra walking minutes"></svg></div>
     <p class="source">Each point is a route the map finds for a bigger time budget; same walk, date and time. Hover a point for its numbers.</p>
   </section>
@@ -84,7 +84,7 @@
   <section class="slide" data-scene="cities" data-title="The evidence" aria-roledescription="slide">
     <div class="label">4 · The evidence</div>
     <h2>Trees decide how sunny a downtown is.</h2>
-    <p>At 3 PM in mid-July, buildings alone leave a median of <strong><span data-bind="median.sunBuildings" data-fmt="pct">86%</span></strong> of sidewalk length in direct sun across the 30 downtowns. With LiDAR-mapped trees, the median falls to <strong><span data-bind="median.sun" data-fmt="pct">49%</span></strong>.</p>
+    <p>At 3 PM in mid-July, buildings alone leave a median of <strong><span data-bind="median.sunBuildings" data-fmt="pct">87%</span></strong> of sidewalk length in direct sun across the 30 downtowns. With LiDAR-mapped trees, the median falls to <strong><span data-bind="median.sun" data-fmt="pct">51%</span></strong>.</p>
     <p class="source">Share of modeled sidewalk length in direct sun inside each study area, July 15, 3 PM local daylight time.</p>
   </section>
 
@@ -104,7 +104,7 @@
   <section class="slide" data-scene="model" data-title="The model" aria-roledescription="slide">
     <div class="label">6 · The model</div>
     <h2>Shadows, every 15 minutes.</h2>
-    <p>For each sun position, every building and tree is swept away from the sun by its height ÷ tan(sun altitude) onto a 2 m grid. Each street is sampled every 5 m on both sidewalks.</p>
+    <p>For each sun position, every building and tree is swept away from the sun by its height ÷ tan(sun altitude) onto a 2 m grid. Each street is sampled every 5 m on both sidewalks, never inside a building.</p>
     <p>Routes use the shade at the minute the walker reaches each street, so a long walk sees the shadows move.</p>
     <p class="source">Sun position: SunCalc. Flat ground and a clear sky are assumed.</p>
   </section>
@@ -115,9 +115,9 @@
     <ul class="checks">
       <li><strong>Same answer twice.</strong> A separate Python version of the shade model gives the browser's sun share on every street segment tested: three cities, four sun positions.</li>
       <li><strong>Missing heights.</strong> A random forest fills building heights that OpenStreetMap and LiDAR lack. Its cross-validated error is <span data-bind="maeRange.0" data-fmt="1">1.8</span> to <span data-bind="maeRange.1" data-fmt="1">11.8</span> m, depending on the city.</li>
-      <li><strong>Inputs.</strong> Building heights 10% off move the 3 PM sun share by about <span data-bind="sensSummary.buildings" data-fmt="1">0.6</span> points, tree heights 20% off by <span data-bind="sensSummary.treeHeights" data-fmt="1">1.2</span>. Crown outlines 1 m off move it by <span data-bind="sensSummary.crowns" data-fmt="1">5.6</span>: the input to get right.</li>
-      <li><strong>Data audit.</strong> LiDAR gaps found in Miami and Atlanta, filled from a second survey.</li>
-      <li class="todo"><strong>Still to do:</strong> compare with shade observed on the street.</li>
+      <li><strong>Inputs.</strong> Building heights 10% off move the 3 PM sun share by about <span data-bind="sensSummary.buildings" data-fmt="1">0.6</span> points, tree heights 20% off by <span data-bind="sensSummary.treeHeights" data-fmt="1">1.3</span>. Crown outlines 1 m off move it by <span data-bind="sensSummary.crowns" data-fmt="1">5.7</span>: the input to get right.</li>
+      <li><strong>Data audit.</strong> LiDAR gaps in Miami and Atlanta filled from more surveys; sidewalk points that fell inside buildings on narrow streets moved back onto the street.</li>
+      <li class="todo"><strong>Still to do:</strong> compare with shade observed on the street (field kit ready).</li>
     </ul>
   </section>
 
@@ -128,7 +128,7 @@
       <li>Clouds and temperature: this is direct sun under a clear sky, not a heat forecast.</li>
       <li>Awnings, arcades, scaffolding and hills.</li>
       <li>Summer leaves: most LiDAR is flown before leaf-out, so crowns look thinner than in July.</li>
-      <li>Real sidewalks: they are offset from street centerlines.</li>
+      <li>Real sidewalks: their position is estimated from the street type.</li>
       <li>Gaps in OpenStreetMap footprints and heights.</li>
     </ul>
   </section>

@@ -3,6 +3,10 @@ title: "A little more shade. A better way there."
 subtitle: "HeatScape · Walking maps for American cities"
 ---
 
+::: {.callout-warning}
+**Earlier version.** This write-up describes the first, Philadelphia-only version of HeatScape (MUSA 5500 course deliverable, December 2026). Its data and methods are out of date. For the current thirty-city site see the [website](../index.html), [the story in ten slides](../story.html) and the [README and analysis notebooks](https://github.com/terryboxuanxu/Geospatial-Heatscape#readme).
+:::
+
 [Open the walking map →](../cities.html){.btn .btn-primary .btn-lg}
 
 Search a Philadelphia street address or place name, choose a matching result, and compare your walk. Try **1234 Market St**, **Rittenhouse Square**, or **LOVE Park**. Adjust the time of day and the extra minutes you are willing to walk. Distances are shown in miles and feet.

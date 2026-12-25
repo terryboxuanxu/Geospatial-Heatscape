@@ -1,0 +1,17 @@
+# Analysis environment (Python 3.13): the heatscape package, scripts and notebooks in analysis/.
+# Versions used for the committed results. The city pipeline has its own python/requirements.txt;
+# scripts/lidar_audit.py imports the pipeline, so it needs those too. engine_check.py and the
+# story scripts also need Node 18 or later.
+geopandas==1.2.1
+matplotlib==3.11.2
+nbconvert==7.18.0
+nbformat==5.11.1
+ipykernel==7.4.0
+numpy==2.5.5
+pandas==3.1.2
+pillow==13.0.0
+pvlib==0.16.2
+pyproj==3.8.0
+rasterio==1.5.2
+scipy==1.18.1
+shapely==2.2.0

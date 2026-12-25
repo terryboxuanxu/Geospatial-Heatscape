@@ -77,16 +77,16 @@
 <h3>Study area</h3>
 <p data-t="areaNote"></p>
 <h3>Buildings and streets</h3>
-<p>Building footprints and walkable ways come from OpenStreetMap (official OSM API). Heights use the OSM height tag, then floor count × 3.3 m, then an assumed 12 m (about 39 ft) where neither exists. Streets and buildings are included up to 150 m beyond the dashed boundary so walks near the edge still route correctly.</p>
+<p>Building footprints and walkable ways come from OpenStreetMap (official OSM API). A building's height comes from its OSM height tag, else from LiDAR (the 90th percentile of canopy height inside the footprint), else from its floor count × 3.3 m; a random forest trained on the known heights fills in the rest. Streets and buildings are included up to 150 m beyond the dashed boundary so walks near the edge still route correctly.</p>
 <h3>Tree canopy (LiDAR)</h3>
 <p data-t="treeNote"></p>
 <h3>Sun and shade</h3>
-<p>SunCalc gives the sun position for the chosen date and time. Every building and crown is swept away from the sun by its height divided by the tangent of solar elevation (capped at 400 m). Each street segment is sampled every 10 m to find the share in shade. Trees count in summer only; winter assumes leaf-off. The time is held constant for the whole walk.</p>
+<p>SunCalc gives the sun position for the chosen date and time. Every building and crown is swept away from the sun by its height divided by the tangent of solar elevation (capped at 400 m) onto a 2 m grid. Each street is sampled every 5 m on both sidewalks, set back from the centreline by the street's type, width or lanes and never inside a building. Trees count in summer only; winter assumes leaf-off. The sun moves as you walk: each street uses the shade of the 15-minute period in which you reach it.</p>
 <h3>How routes are compared</h3>
-<p>Dijkstra's algorithm finds the shortest walk. Seven penalty weights on sun (summer) or shade (winter) produce alternatives. An alternative section replaces the matching part of the shortest walk only if it improves exposure and adds no more than the extra time you allow. This is a heuristic, not a guaranteed optimum.</p>
+<p>Dijkstra's algorithm finds the shortest walk. Searches that also charge for sun (summer) or shade (winter), at seven strengths, suggest detours; a detour replaces part of the shortest walk only if it lowers your exposure and the total extra time stays within what you allow. On each street you are assumed to take the better sidewalk. This is a heuristic, not a guaranteed optimum.</p>
 <h3>Known gaps</h3>
-<p>Street centerlines stand in for sidewalks. Terrain, awnings, building relations in OSM, canopy change since the surveys, live closures, indoor routes and accessibility are not modeled.</p>
-<p class="method-links"><a href="https://www.openstreetmap.org/copyright">OSM · ODbL ↗</a><a href="https://github.com/mourner/suncalc">SunCalc ↗</a><a data-t-href="lidarUrl" href="#">LiDAR source ↗</a></p>
+<p>Sidewalk positions are estimated from the street type, not mapped. Terrain, awnings, arcades, transit shelters, canopy change since the LiDAR survey, live closures, indoor routes and accessibility are not modeled. The shade computation has been checked against a separate Python implementation and NREL's solar position algorithm; field checks are planned.</p>
+<p class="method-links"><a href="story.html#slide-7">How it's computed ↗</a><a href="https://github.com/terryboxuanxu/Geospatial-Heatscape/tree/main/analysis">Checks and notebooks ↗</a><a href="https://www.openstreetmap.org/copyright">OSM · ODbL ↗</a><a href="https://github.com/mourner/suncalc">SunCalc ↗</a><a data-t-href="lidarUrl" href="#">LiDAR source ↗</a></p>
 </dialog>
 <script src="site.js?v=0159f65"></script>
 <script src="vendor/maplibre-gl.js?v=0159f65"></script>
