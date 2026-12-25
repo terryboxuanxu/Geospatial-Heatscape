@@ -1,0 +1,38 @@
+name: Transit data
+
+# Downloads SEPTA's GTFS and stop ridership, Philadelphia's bus shelters and ACS tract data,
+# trimmed to the Philadelphia study area, into analysis/data/transit/ for the bus stop heat
+# analysis (analysis/notebooks/04_bus_stops_in_the_sun.ipynb), then commits them.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/transit-stops]
+    paths: [python/transit/**, .github/workflows/transit-data.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install pandas geopandas shapely pyogrio requests
+      - name: Fetch and trim
+        run: |
+          set -o pipefail
+          mkdir -p analysis/data/transit
+          python -u python/transit/fetch_transit.py 2>&1 | tee analysis/data/transit/fetch.log
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add analysis/data/transit
+          git diff --cached --quiet || git commit -m "Transit data for the bus stop heat analysis"
+          ok=; for i in 1 2 3; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; sleep 5; done; test -n "$ok"
