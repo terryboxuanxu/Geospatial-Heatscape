@@ -1,0 +1,30 @@
+{
+ "city": "philadelphia",
+ "date": "2027-03-19",
+ "zone": "EDT",
+ "utc_offset": "-04:00",
+ "times": [
+  "11:00",
+  "14:00"
+ ],
+ "trees": false,
+ "points": 40,
+ "box": [
+  -75.1775,
+  39.945,
+  -75.164,
+  39.9525
+ ],
+ "seed": 2027,
+ "candidates": 11395,
+ "strata": {
+  "shade/shade, E-W": 4849,
+  "sun/shade, E-W": 593,
+  "sun/sun, E-W": 662,
+  "shade/sun, N-S": 2183,
+  "shade/sun, E-W": 1042,
+  "shade/shade, N-S": 1431,
+  "sun/shade, N-S": 301,
+  "sun/sun, N-S": 334
+ }
+}

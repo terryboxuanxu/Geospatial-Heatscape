@@ -11,9 +11,11 @@ against each other):
    footprint, the moved copy and one quadrilateral per wall, which is exact for any shape.
 3. All shadow pieces are burned into a 2 m raster (a cell is shaded if its centre is inside
    a shadow), using rasterio.
-4. Each street segment is sampled every 5 m on both sidewalks (offset from the centreline by
-   the segment's modelled sidewalk distance). A side's sun share is the fraction of its
-   samples that are not shaded.
+4. Each street segment is sampled every 5 m on both sidewalks, offset from the centreline by
+   the segment's modelled sidewalk distance. On narrow streets that distance can put a sample
+   inside a building, where it would be shade at every hour, so each sample is moved back
+   toward the centreline in 0.5 m steps until it is outside every building footprint.
+   A side's sun share is the fraction of its samples that are not shaded.
 
 Terrain is ignored (flat ground), as on the website.
 """
@@ -35,6 +37,7 @@ SAMPLE_M = 5.0      # m between sidewalk samples
 MAX_REACH = 400.0   # m, longest shadow drawn
 PAD = 450.0         # m of margin around the data so long shadows fit
 CONVEX_SHARE = 0.92
+STEP_DM = 5         # 0.5 m, step when pulling a sidewalk sample out of a building
 
 
 @dataclass
@@ -62,8 +65,12 @@ class ShadowGrid:
 class ShadeModel:
     """Shadows and sidewalk sun shares for one city."""
 
-    def __init__(self, city: City, building_h: np.ndarray | None = None, tree_h: np.ndarray | None = None):
+    def __init__(self, city: City, building_h: np.ndarray | None = None, tree_h: np.ndarray | None = None,
+                 keep_samples_outside_buildings: bool = True):
+        """keep_samples_outside_buildings=False places every sample at its nominal offset, as the
+        website did before December 2026 (for before/after comparisons)."""
         self.city = city
+        self.keep_samples_outside_buildings = keep_samples_outside_buildings
         self.building_h = np.asarray(city.building_h if building_h is None else building_h, dtype=float)
         self.tree_h = np.asarray(city.tree_h if tree_h is None else tree_h, dtype=float)
         self._b_rings = city.building_xy
@@ -93,9 +100,22 @@ class ShadeModel:
         hull_area = shapely.area(shapely.convex_hull(polys))
         return shapely.area(polys) >= CONVEX_SHARE * hull_area
 
+    def footprint_grid(self) -> ShadowGrid:
+        """Building footprints alone on the shade grid (a cell is inside if its centre is)."""
+        grid = ShadowGrid(np.zeros((self.rows, self.cols), dtype=bool), self.c0, self.r_top)
+        if self._b_rings:
+            burned = features.rasterize(((g, 1) for g in polygons_from_rings(self._b_rings)), out_shape=(self.rows, self.cols),
+                                        transform=grid.transform, fill=0, dtype="uint8")
+            grid.shaded[:] = burned.astype(bool)
+        return grid
+
     def _sidewalk_samples(self):
-        """Sample points every 5 m on both sides of every segment (left = left of a -> b)."""
-        e, w = self.city.edge_xy, self.city.edge_offset
+        """Sample points every 5 m on both sides of every segment (left = left of a -> b).
+
+        Offsets are handled in whole decimetres, as in dist/engine.js, so both versions place
+        every sample at exactly the same point."""
+        e = self.city.edge_xy
+        dm0 = np.rint(self.city.edge_offset * 10).astype(np.int64)
         px, py, qx, qy = e.T
         length = np.hypot(qx - px, qy - py)
         k = np.maximum(1, np.ceil(length / SAMPLE_M)).astype(np.int64)
@@ -107,8 +127,19 @@ class ShadeModel:
         t = (np.arange(k.sum()) - start + 0.5) / k[edge]
         x = px[edge] + t * (qx - px)[edge]
         y = py[edge] + t * (qy - py)[edge]
-        ox, oy = nx[edge] * w[edge], ny[edge] * w[edge]
-        return {"edge": edge, "k": k, "left": (x + ox, y + oy), "right": (x - ox, y - oy)}
+        footprints = self.footprint_grid() if self.keep_samples_outside_buildings else None
+        out = {"edge": edge, "k": k, "nominal_offset": dm0[edge] / 10}
+        for side, sign in (("left", 1.0), ("right", -1.0)):
+            sx, sy = sign * nx[edge], sign * ny[edge]
+            dm = dm0[edge].copy()
+            while footprints is not None:
+                inside = (dm > 0) & footprints.hit(x + sx * (dm / 10), y + sy * (dm / 10))
+                if not inside.any():
+                    break
+                dm[inside] = np.maximum(dm[inside] - STEP_DM, 0)
+            out[side] = (x + sx * (dm / 10), y + sy * (dm / 10))
+            out[f"{side}_offset"] = dm / 10
+        return out
 
     # ---- shadows ----
     def _shadow_shapes(self, rings, heights, convex, dx, dy, tan_alt):

@@ -39,9 +39,11 @@ def city_view(slug: str) -> dict:
     return json.loads(VIEWS.read_text())[slug]
 
 
-def read_packed(slug: str) -> dict:
-    """The raw packed object from dist/data/<slug>.js (strips `window.CITYDATA=` and `;`)."""
-    text = (DATA / f"{slug}.js").read_text()
+def read_packed(slug: str, text: str | None = None) -> dict:
+    """The raw packed object from dist/data/<slug>.js (strips `window.CITYDATA=` and `;`).
+
+    Pass `text` to read another copy of the file, e.g. an older version from git history."""
+    text = (DATA / f"{slug}.js").read_text() if text is None else text
     return json.loads(text[text.index("{"): text.rstrip().rstrip(";").rindex("}") + 1])
 
 
@@ -155,9 +157,9 @@ class City:
                                 geometry=linestrings(coords), crs=4326)
 
 
-def load_city(slug: str) -> City:
-    """Read dist/data/<slug>.js into a City."""
-    d = read_packed(slug)
+def load_city(slug: str, text: str | None = None) -> City:
+    """Read dist/data/<slug>.js into a City (or `text`, another version of that file)."""
+    d = read_packed(slug, text)
     if d.get("v") != 3:
         raise ValueError(f"{slug}: expected packed format 3, got {d.get('v')}")
     ox, oy = d["origin"]

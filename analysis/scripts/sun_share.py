@@ -10,6 +10,9 @@ Scenarios (July 15, local daylight time, sun at the data centre):
   bldg_h_minus10 / bldg_h_plus10   all building heights x0.9 / x1.1
   tree_h_minus20 / tree_h_plus20   all crown heights x0.8 / x1.2
   crowns_minus1m / crowns_plus1m   crown outlines shrunk / grown by 1 m (leaf-off thinning, outline error)
+  base_15h_nominal / buildings_only_nominal   3 PM with every sidewalk sample at its nominal offset,
+                    as before the December 2026 fix (samples inside buildings were not moved out)
+  samples_moved     share of sidewalk samples (both sides) moved out of a building footprint
 """
 from __future__ import annotations
 
@@ -63,6 +66,13 @@ def run(slug: str) -> dict:
     base = ShadeModel(city)
     row["base_15h"] = share(base)
     row["buildings_only"] = share(base, trees=False)
+    nominal = ShadeModel(city, keep_samples_outside_buildings=False)
+    row["base_15h_nominal"] = share(nominal)
+    row["buildings_only_nominal"] = share(nominal, trees=False)
+    s = base._samples
+    keep = inside[s["edge"]]
+    row["samples_moved"] = round(float(np.mean([(s[f"{side}_offset"] < s["nominal_offset"])[keep].mean() for side in ("left", "right")])), 4)
+    del nominal
     row["hour_14"] = share(base, 14)
     row["hour_16"] = share(base, 16)
     row["bldg_h_minus10"] = share(ShadeModel(city, building_h=city.building_h * 0.9))

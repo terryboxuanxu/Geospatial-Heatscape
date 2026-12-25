@@ -1,0 +1,53 @@
+{
+ "before_commit": "cc4a387",
+ "cities": {
+  "miami": {
+   "before": {
+    "tree_crowns": 8887,
+    "crowns_per_km2": 243,
+    "lidar_points": 457693984,
+    "lidar_building_heights": 390,
+    "model_building_heights": 1652,
+    "buildings": 29459,
+    "height_cv_mae_m": 2.82,
+    "sun_3pm": 0.8749,
+    "sun_3pm_buildings_only": 0.9373
+   },
+   "after": {
+    "tree_crowns": 66891,
+    "crowns_per_km2": 1791,
+    "lidar_points": 583817157,
+    "lidar_building_heights": 2091,
+    "model_building_heights": 62,
+    "buildings": 29466,
+    "height_cv_mae_m": 2.94,
+    "sun_3pm": 0.5755,
+    "sun_3pm_buildings_only": 0.9375
+   }
+  },
+  "atlanta": {
+   "before": {
+    "tree_crowns": 33770,
+    "crowns_per_km2": 1000,
+    "lidar_points": 141681017,
+    "lidar_building_heights": 7732,
+    "model_building_heights": 10231,
+    "buildings": 20233,
+    "height_cv_mae_m": 9.6,
+    "sun_3pm": 0.7417,
+    "sun_3pm_buildings_only": 0.8847
+   },
+   "after": {
+    "tree_crowns": 72941,
+    "crowns_per_km2": 2149,
+    "lidar_points": 327511158,
+    "lidar_building_heights": 15686,
+    "model_building_heights": 3810,
+    "buildings": 20240,
+    "height_cv_mae_m": 8.17,
+    "sun_3pm": 0.4709,
+    "sun_3pm_buildings_only": 0.8845
+   }
+  }
+ }
+}

@@ -1,0 +1,965 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.171451,
+     39.947023
+    ]
+   },
+   "properties": {
+    "point": "P01",
+    "street": "South 18th Street",
+    "side": "west",
+    "cross_street": "Delancey Place",
+    "metres_from_corner": 2,
+    "where_to_stand": "west side of South 18th Street, 2 m south of Delancey Place",
+    "street_direction": "north-south",
+    "segment": 25621,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.17287,
+     39.947951
+    ]
+   },
+   "properties": {
+    "point": "P02",
+    "street": "Spruce Street",
+    "side": "south",
+    "cross_street": "South 19th Street",
+    "metres_from_corner": 8,
+    "where_to_stand": "south side of Spruce Street, 8 m west of South 19th Street",
+    "street_direction": "east-west",
+    "segment": 41368,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.172977,
+     39.946632
+    ]
+   },
+   "properties": {
+    "point": "P03",
+    "street": "South 19th Street",
+    "side": "east",
+    "cross_street": "Pine Street",
+    "metres_from_corner": 9,
+    "where_to_stand": "east side of South 19th Street, 9 m north of Pine Street",
+    "street_direction": "north-south",
+    "segment": 14774,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.173885,
+     39.946174
+    ]
+   },
+   "properties": {
+    "point": "P04",
+    "street": "South Uber Street",
+    "side": "east",
+    "cross_street": "Waverly Street",
+    "metres_from_corner": 2,
+    "where_to_stand": "east side of South Uber Street, 2 m south of Waverly Street",
+    "street_direction": "north-south",
+    "segment": 52590,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.174705,
+     39.946721
+    ]
+   },
+   "properties": {
+    "point": "P05",
+    "street": "South 20th Street",
+    "side": "west",
+    "cross_street": "Pine Street",
+    "metres_from_corner": 5,
+    "where_to_stand": "west side of South 20th Street, 5 m south of Pine Street",
+    "street_direction": "north-south",
+    "segment": 70199,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.175489,
+     39.945464
+    ]
+   },
+   "properties": {
+    "point": "P06",
+    "street": "Naudain Street",
+    "side": "north",
+    "cross_street": "South 20th Street",
+    "metres_from_corner": 48,
+    "where_to_stand": "north side of Naudain Street, 48 m west of South 20th Street",
+    "street_direction": "east-west",
+    "segment": 36621,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.177189,
+     39.945678
+    ]
+   },
+   "properties": {
+    "point": "P07",
+    "street": "Naudain Street",
+    "side": "north",
+    "cross_street": "South 21st Street",
+    "metres_from_corner": 28,
+    "where_to_stand": "north side of Naudain Street, 28 m west of South 21st Street",
+    "street_direction": "east-west",
+    "segment": 71562,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.176819,
+     39.946122
+    ]
+   },
+   "properties": {
+    "point": "P08",
+    "street": "South 21st Street",
+    "side": "west",
+    "cross_street": "Lombard Street",
+    "metres_from_corner": 1,
+    "where_to_stand": "west side of South 21st Street, at the corner of Lombard Street",
+    "street_direction": "north-south",
+    "segment": 59109,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.176543,
+     39.946832
+    ]
+   },
+   "properties": {
+    "point": "P09",
+    "street": "South 21st Street",
+    "side": "east",
+    "cross_street": "Pine Street",
+    "metres_from_corner": 18,
+    "where_to_stand": "east side of South 21st Street, 18 m south of Pine Street",
+    "street_direction": "north-south",
+    "segment": 19701,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.177448,
+     39.948614
+    ]
+   },
+   "properties": {
+    "point": "P10",
+    "street": "Spruce Street",
+    "side": "north",
+    "cross_street": "South 22nd Street",
+    "metres_from_corner": 33,
+    "where_to_stand": "north side of Spruce Street, 33 m east of South 22nd Street",
+    "street_direction": "east-west",
+    "segment": 16905,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.174204,
+     39.948622
+    ]
+   },
+   "properties": {
+    "point": "P11",
+    "street": "Manning Street",
+    "side": "north",
+    "cross_street": "South 20th Street",
+    "metres_from_corner": 2,
+    "where_to_stand": "north side of Manning Street, 2 m east of South 20th Street",
+    "street_direction": "east-west",
+    "segment": 1467,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.173663,
+     39.949297
+    ]
+   },
+   "properties": {
+    "point": "P12",
+    "street": "Locust Street",
+    "side": "south",
+    "cross_street": "South 20th Street",
+    "metres_from_corner": 35,
+    "where_to_stand": "south side of Locust Street, 35 m east of South 20th Street",
+    "street_direction": "east-west",
+    "segment": 90909,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.173088,
+     39.949261
+    ]
+   },
+   "properties": {
+    "point": "P13",
+    "street": "West Rittenhouse Square",
+    "side": "west",
+    "cross_street": "Locust Street",
+    "metres_from_corner": 2,
+    "where_to_stand": "west side of West Rittenhouse Square, 2 m south of Locust Street",
+    "street_direction": "north-south",
+    "segment": 16321,
+    "model_1100": "sun",
+    "stable_10min_1100": false,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.172906,
+     39.95012
+    ]
+   },
+   "properties": {
+    "point": "P14",
+    "street": "West Rittenhouse Square",
+    "side": "west",
+    "cross_street": "Walnut Street",
+    "metres_from_corner": 35,
+    "where_to_stand": "west side of West Rittenhouse Square, 35 m south of Walnut Street",
+    "street_direction": "north-south",
+    "segment": 65674,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.172988,
+     39.950494
+    ]
+   },
+   "properties": {
+    "point": "P15",
+    "street": "Walnut Street",
+    "side": "north",
+    "cross_street": "West Rittenhouse Square",
+    "metres_from_corner": 22,
+    "where_to_stand": "north side of Walnut Street, 22 m west of West Rittenhouse Square",
+    "street_direction": "east-west",
+    "segment": 14469,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.173772,
+     39.950395
+    ]
+   },
+   "properties": {
+    "point": "P16",
+    "street": "South 20th Street",
+    "side": "east",
+    "cross_street": "Walnut Street",
+    "metres_from_corner": 16,
+    "where_to_stand": "east side of South 20th Street, 16 m south of Walnut Street",
+    "street_direction": "north-south",
+    "segment": 14467,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.175041,
+     39.951518
+    ]
+   },
+   "properties": {
+    "point": "P17",
+    "street": "Sansom Street",
+    "side": "north",
+    "cross_street": "South 21st Street",
+    "metres_from_corner": 46,
+    "where_to_stand": "north side of Sansom Street, 46 m east of South 21st Street",
+    "street_direction": "east-west",
+    "segment": 4040,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.173754,
+     39.950925
+    ]
+   },
+   "properties": {
+    "point": "P18",
+    "street": "Moravian Street",
+    "side": "south",
+    "cross_street": "South 20th Street",
+    "metres_from_corner": 2,
+    "where_to_stand": "south side of Moravian Street, 2 m west of South 20th Street",
+    "street_direction": "east-west",
+    "segment": 37783,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.170601,
+     39.950958
+    ]
+   },
+   "properties": {
+    "point": "P19",
+    "street": "South 18th Street",
+    "side": "west",
+    "cross_street": "Sansom Street",
+    "metres_from_corner": 4,
+    "where_to_stand": "west side of South 18th Street, 4 m north of Sansom Street",
+    "street_direction": "north-south",
+    "segment": 56240,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.170502,
+     39.951742
+    ]
+   },
+   "properties": {
+    "point": "P20",
+    "street": "Chestnut Street",
+    "side": "north",
+    "cross_street": "South 18th Street",
+    "metres_from_corner": 14,
+    "where_to_stand": "north side of Chestnut Street, 14 m west of South 18th Street",
+    "street_direction": "east-west",
+    "segment": 24682,
+    "model_1100": "shade",
+    "stable_10min_1100": false,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.168603,
+     39.952411
+    ]
+   },
+   "properties": {
+    "point": "P21",
+    "street": "Ludlow Street",
+    "side": "north",
+    "cross_street": "South 17th Street",
+    "metres_from_corner": 2,
+    "where_to_stand": "north side of Ludlow Street, 2 m west of South 17th Street",
+    "street_direction": "east-west",
+    "segment": 53356,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.169173,
+     39.949956
+    ]
+   },
+   "properties": {
+    "point": "P22",
+    "street": "South 17th Street",
+    "side": "west",
+    "cross_street": "Walnut Street",
+    "metres_from_corner": 2,
+    "where_to_stand": "west side of South 17th Street, 2 m south of Walnut Street",
+    "street_direction": "north-south",
+    "segment": 19840,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.169449,
+     39.948431
+    ]
+   },
+   "properties": {
+    "point": "P23",
+    "street": "Latimer Street",
+    "side": "south",
+    "cross_street": "South 17th Street",
+    "metres_from_corner": 2,
+    "where_to_stand": "south side of Latimer Street, 2 m west of South 17th Street",
+    "street_direction": "east-west",
+    "segment": 53422,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.167955,
+     39.947472
+    ]
+   },
+   "properties": {
+    "point": "P24",
+    "street": "South 16th Street",
+    "side": "east",
+    "cross_street": "Spruce Street",
+    "metres_from_corner": 10,
+    "where_to_stand": "east side of South 16th Street, 10 m north of Spruce Street",
+    "street_direction": "north-south",
+    "segment": 71897,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.167908,
+     39.948259
+    ]
+   },
+   "properties": {
+    "point": "P25",
+    "street": "South 16th Street",
+    "side": "west",
+    "cross_street": "Latimer Street",
+    "metres_from_corner": 10,
+    "where_to_stand": "west side of South 16th Street, 10 m north of Latimer Street",
+    "street_direction": "north-south",
+    "segment": 5450,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.166821,
+     39.949664
+    ]
+   },
+   "properties": {
+    "point": "P26",
+    "street": "South Sydenham Street",
+    "side": "west",
+    "cross_street": "Walnut Street",
+    "metres_from_corner": 1,
+    "where_to_stand": "west side of South Sydenham Street, at the corner of Walnut Street",
+    "street_direction": "north-south",
+    "segment": 19809,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.165712,
+     39.950919
+    ]
+   },
+   "properties": {
+    "point": "P27",
+    "street": "South 15th Street",
+    "side": "west",
+    "cross_street": "Chestnut Street",
+    "metres_from_corner": 20,
+    "where_to_stand": "west side of South 15th Street, 20 m south of Chestnut Street",
+    "street_direction": "north-south",
+    "segment": 47571,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.164497,
+     39.948982
+    ]
+   },
+   "properties": {
+    "point": "P28",
+    "street": "South Broad Street",
+    "side": "west",
+    "cross_street": "Chancellor Street",
+    "metres_from_corner": 27,
+    "where_to_stand": "west side of South Broad Street, 27 m north of Chancellor Street",
+    "street_direction": "north-south",
+    "segment": 15612,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.166838,
+     39.947299
+    ]
+   },
+   "properties": {
+    "point": "P29",
+    "street": "Spruce Street",
+    "side": "north",
+    "cross_street": "South Hicks Street",
+    "metres_from_corner": 14,
+    "where_to_stand": "north side of Spruce Street, 14 m east of South Hicks Street",
+    "street_direction": "east-west",
+    "segment": 19314,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.165842,
+     39.947086
+    ]
+   },
+   "properties": {
+    "point": "P30",
+    "street": "Spruce Street",
+    "side": "south",
+    "cross_street": "South 15th Street",
+    "metres_from_corner": 54,
+    "where_to_stand": "south side of Spruce Street, 54 m east of South 15th Street",
+    "street_direction": "east-west",
+    "segment": 19284,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.165212,
+     39.946272
+    ]
+   },
+   "properties": {
+    "point": "P31",
+    "street": "Delancey Place",
+    "side": "north",
+    "cross_street": "South Broad Street",
+    "metres_from_corner": 18,
+    "where_to_stand": "north side of Delancey Place, 18 m west of South Broad Street",
+    "street_direction": "east-west",
+    "segment": 60406,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.165156,
+     39.945658
+    ]
+   },
+   "properties": {
+    "point": "P32",
+    "street": "Pine Street",
+    "side": "north",
+    "cross_street": "South Broad Street",
+    "metres_from_corner": 2,
+    "where_to_stand": "north side of Pine Street, 2 m west of South Broad Street",
+    "street_direction": "east-west",
+    "segment": 84076,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.166224,
+     39.945204
+    ]
+   },
+   "properties": {
+    "point": "P33",
+    "street": "Waverly Street",
+    "side": "south",
+    "cross_street": "South Carlisle Street",
+    "metres_from_corner": 4,
+    "where_to_stand": "south side of Waverly Street, 4 m west of South Carlisle Street",
+    "street_direction": "east-west",
+    "segment": 41788,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.166684,
+     39.9459
+    ]
+   },
+   "properties": {
+    "point": "P34",
+    "street": "South 15th Street",
+    "side": "east",
+    "cross_street": "Pine Street",
+    "metres_from_corner": 15,
+    "where_to_stand": "east side of South 15th Street, 15 m north of Pine Street",
+    "street_direction": "north-south",
+    "segment": 32086,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.168552,
+     39.945313
+    ]
+   },
+   "properties": {
+    "point": "P35",
+    "street": "South 16th Street",
+    "side": "west",
+    "cross_street": "Addison Street",
+    "metres_from_corner": 7,
+    "where_to_stand": "west side of South 16th Street, 7 m south of Addison Street",
+    "street_direction": "north-south",
+    "segment": 1202,
+    "model_1100": "sun",
+    "stable_10min_1100": false,
+    "model_1400": "shade",
+    "stable_10min_1400": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.168784,
+     39.945969
+    ]
+   },
+   "properties": {
+    "point": "P36",
+    "street": "Pine Street",
+    "side": "south",
+    "cross_street": "South Smedley Street",
+    "metres_from_corner": 11,
+    "where_to_stand": "south side of Pine Street, 11 m east of South Smedley Street",
+    "street_direction": "east-west",
+    "segment": 24057,
+    "model_1100": "shade",
+    "stable_10min_1100": true,
+    "model_1400": "shade",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.169969,
+     39.945859
+    ]
+   },
+   "properties": {
+    "point": "P37",
+    "street": "Waverly Street",
+    "side": "north",
+    "cross_street": "South 17th Street",
+    "metres_from_corner": 1,
+    "where_to_stand": "north side of Waverly Street, at the corner of South 17th Street",
+    "street_direction": "east-west",
+    "segment": 53480,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.170021,
+     39.945333
+    ]
+   },
+   "properties": {
+    "point": "P38",
+    "street": "South 17th Street",
+    "side": "east",
+    "cross_street": "Lombard Street",
+    "metres_from_corner": 8,
+    "where_to_stand": "east side of South 17th Street, 8 m north of Lombard Street",
+    "street_direction": "north-south",
+    "segment": 53502,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.172048,
+     39.945562
+    ]
+   },
+   "properties": {
+    "point": "P39",
+    "street": "Lombard Street",
+    "side": "north",
+    "cross_street": "South 18th Street",
+    "metres_from_corner": 32,
+    "where_to_stand": "north side of Lombard Street, 32 m west of South 18th Street",
+    "street_direction": "east-west",
+    "segment": 81542,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.171666,
+     39.946012
+    ]
+   },
+   "properties": {
+    "point": "P40",
+    "street": "South 18th Street",
+    "side": "west",
+    "cross_street": "Waverly Street",
+    "metres_from_corner": 2,
+    "where_to_stand": "west side of South 18th Street, 2 m south of Waverly Street",
+    "street_direction": "north-south",
+    "segment": 61784,
+    "model_1100": "sun",
+    "stable_10min_1100": true,
+    "model_1400": "sun",
+    "stable_10min_1400": true
+   }
+  }
+ ]
+}

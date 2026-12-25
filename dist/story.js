@@ -16,8 +16,11 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const svgEl = (tag, attrs = {}) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isPhone = () => matchMedia('(max-width: 760px)').matches;
-const C = {shade: '#8fcbff', key: '#ffc98a', sun: '#ff9a66', ink: '#f7f1e8', ink2: '#e2d5c4', ink3: '#a6978a', tree: '#93c49a', bg: '#0e0906'};
-const SUN_RAMP = ['interpolate', ['linear'], ['get', 'sun'], 0, C.shade, .5, C.key, 1, C.sun];
+const C = {shade: '#8fcbff', key: '#ffc98a', sun: '#ff9a66', ink: '#f7f1e8', ink2: '#e2d5c4', ink3: '#a6978a', tree: '#93c49a', bg: '#0e0906',
+  // Data marks: the accent hues stepped into the dark-surface lightness band (checked for colour-blind separation).
+  markShade: '#4aa3f0', markSun: '#ec7436', markMid: '#a39a92'};
+// Shade <-> sun along a route: two poles and a neutral midpoint.
+const SUN_RAMP = ['interpolate', ['linear'], ['get', 'sun'], 0, C.markShade, .5, C.markMid, 1, C.markSun];
 const HAS_GSAP = typeof window.gsap !== 'undefined';
 if (HAS_GSAP && window.SplitText) gsap.registerPlugin(SplitText);
 
@@ -227,8 +230,8 @@ function hover(target, lines) {
 // ======================================================================
 const LEGENDS = {
   us: [['dot', C.key, 'One of 30 downtowns with shade data']],
-  route: [['title', 'Route color: share of each street in direct sun'], ['ramp', 'Shade', 'Sun'], ['glow', 'Ground in direct sun at 3 PM']],
-  route2: [['title', 'Route color: share of each street in direct sun'], ['ramp', 'Shade', 'Sun'],
+  route: [['title', 'Route: share of each street in direct sun (sunny parts glow)'], ['ramp', 'All shade', 'All sun'], ['glow', 'Ground in direct sun at 3 PM']],
+  route2: [['title', 'Route: share of each street in direct sun (sunny parts glow)'], ['ramp', 'All shade', 'All sun'],
            ['dash', 'Fastest route'], ['line', 'Route with 1.8 extra minutes']],
   data: [['title', 'Building height'], ['heights', '0 m', '200 m and up'], ['block', C.tree, 'Tree crowns from LiDAR, at their measured height']],
   model: [['glow', 'Ground in direct sun'], ['block', '#24180f', 'Shade from a building or a tree']],
@@ -254,7 +257,7 @@ function setLegend(name) {
     if (kind === 'dot') { sw.classList.add('dot'); sw.style.background = a; }
     if (kind === 'glow') sw.classList.add('glow');
     if (kind === 'block') { sw.style.height = '12px'; sw.style.background = a; }
-    if (kind === 'line') sw.style.background = `linear-gradient(90deg, ${C.shade}, ${C.key}, ${C.sun})`;
+    if (kind === 'line') sw.style.background = `linear-gradient(90deg, ${C.markShade}, ${C.markMid}, ${C.markSun})`;
     if (kind === 'dash') sw.style.background = `repeating-linear-gradient(90deg, ${C.ink3} 0 5px, transparent 5px 9px)`;
     row.append(sw, el('span', null, kind === 'dot' || kind === 'block' ? b : a));
     return row;
@@ -335,7 +338,7 @@ function drawDumbbell() {
     const t = svgEl('text', {x: x(v), y: T - 12, 'text-anchor': 'middle'}); t.textContent = `${v * 100}%`; svg.append(t);
   }
   const med = numbers.median || {};
-  for (const [v, color, label, dy] of [[med.sunBuildings, C.sun, 'median', 0], [med.sun, C.shade, 'median', 0]]) {
+  for (const [v, color] of [[med.sunBuildings, C.markSun], [med.sun, C.markShade]]) {
     if (v == null) continue;
     svg.append(svgEl('line', {x1: x(v), x2: x(v), y1: T - 4, y2: H - 4, stroke: color, 'stroke-opacity': .55, 'stroke-dasharray': '3 3'}));
   }
@@ -348,8 +351,8 @@ function drawDumbbell() {
     name.textContent = c.name;
     if (c.slug === 'philadelphia') name.setAttribute('font-weight', '700');
     const link = svgEl('line', {x1: x(c.sun), x2: x(c.sunBuildings), y1: cy, y2: cy, stroke: 'rgba(255,255,255,.28)', 'stroke-width': 2});
-    const a = svgEl('circle', {cx: x(c.sunBuildings), cy, r: 4.2, fill: C.sun});
-    const b = svgEl('circle', {cx: x(c.sun), cy, r: 4.2, fill: C.shade});
+    const a = svgEl('circle', {cx: x(c.sunBuildings), cy, r: 4.5, fill: C.markSun, stroke: C.bg, 'stroke-width': 1.5});
+    const b = svgEl('circle', {cx: x(c.sun), cy, r: 4.5, fill: C.markShade, stroke: C.bg, 'stroke-width': 1.5});
     g.append(bg, name, link, a, b);
     hover(g, () => [[`${c.name}`], [`Buildings only: ${fmt(c.sunBuildings, 'pct1')} in sun`], [`Buildings and trees: ${fmt(c.sun, 'pct1')}`],
       [`Trees take ${((c.sunBuildings - c.sun) * 100).toFixed(1)} points of sidewalk out of the sun`, 'muted']]);
@@ -387,7 +390,7 @@ function drawSensitivity() {
     const g = svgEl('g', {tabindex: 0, role: 'img', 'aria-label': `${r.label}: median change ${fmt(r.median, 'signed1')} points`});
     if (r.reference) svg.append(svgEl('line', {x1: 8, x2: W - 8, y1: cy - row / 2, y2: cy - row / 2, stroke: 'rgba(255,255,255,.1)'}));
     const name = svgEl('text', {x: L - 12, y: cy + 4, 'text-anchor': 'end', class: 'cityname'}); name.textContent = r.label;
-    const color = r.median < 0 ? C.shade : C.sun;
+    const color = r.median < 0 ? C.markShade : C.markSun;
     const x0 = x(Math.min(0, r.median)), w = Math.abs(x(r.median) - x(0));
     const whisker = svgEl('line', {x1: x(r.lo), x2: x(r.hi), y1: cy, y2: cy, stroke: 'rgba(255,255,255,.45)', 'stroke-width': 1.2});
     const bar = svgEl('rect', {x: x0, y: cy - 7, width: Math.max(1.5, w), height: 14, rx: 3, fill: color, 'fill-opacity': r.reference ? .55 : .9});

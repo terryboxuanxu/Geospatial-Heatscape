@@ -162,8 +162,8 @@ body.wide-text .mask { background: linear-gradient(90deg, rgba(14, 9, 6, .97) 0%
 .legend .sw { flex: none; width: 22px; height: 6px; border-radius: 3px; }
 .legend .sw.glow { height: 12px; border-radius: 3px; background: rgba(255, 176, 102, .78); }
 .legend .sw.dot { width: 10px; height: 10px; border-radius: 50%; }
-.legend .ramp { width: 120px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--shade), var(--key), var(--sun)); }
-.legend .ends { display: flex; justify-content: space-between; width: 120px; font-size: 11px; color: var(--ink-3); }
+.legend .ramp { width: 140px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #4aa3f0, #a39a92, #ec7436); }
+.legend .ends { display: flex; justify-content: space-between; width: 140px; font-size: 11px; color: var(--ink-3); }
 .clock {
   position: fixed; right: clamp(56px, 6vw, 84px); top: 76px; z-index: 3; padding: 12px 16px 10px; border-radius: 16px; text-align: right;
   opacity: 0; transform: translateY(-6px); transition: opacity .5s, transform .5s; pointer-events: none;
