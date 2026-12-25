@@ -3,10 +3,12 @@
     python analysis/scripts/story_assets.py us        # us.json: contiguous-US states + the 30 cities
     python analysis/scripts/story_assets.py philly    # philly.json: Center City close-up (buildings, crowns, streets)
     python analysis/scripts/story_assets.py shade     # shade/HHMM.png: sunlit ground every 15 min, July 15
+    python analysis/scripts/story_assets.py stops     # stops.json: bus and trolley stops, rider-minutes in sun by hour
     python analysis/scripts/story_assets.py numbers   # numbers.json: every number the slides show
     python analysis/scripts/story_assets.py html      # the same numbers written into story.html as fallbacks
     python analysis/scripts/story_assets.py all
 
+stops.json and the "stops" numbers come from analysis/scripts/bus_stops_sun.py (run it first).
 us.json needs the us-atlas package (ISC licence): `npm pack us-atlas@3.0.1` and pass its
 states-10m.json with US_ATLAS=/path/to/states-10m.json. Routes come from analysis/story_routes.cjs.
 """
@@ -225,7 +227,60 @@ def build_numbers() -> None:
                            "maeRange": [min(c["mae"] for c in cities if c["mae"] is not None),
                                         max(c["mae"] for c in cities if c["mae"] is not None)],
                            "heat": {"deaths2023": 2325, "increase": 117,
-                                    "source": "Howard et al., JAMA 2024; CDC WONDER"}})
+                                    "source": "Howard et al., JAMA 2024; CDC WONDER"},
+                           "stops": stop_numbers()})
+
+
+# ---------- bus stops ----------
+STOP_HOURS = list(range(6, 21))  # hours with any direct sun at a stop on July 15 (6 AM to 8 PM departures)
+
+
+def build_stops() -> None:
+    """Every stop of the bus stop analysis, with rider-minutes waiting in direct sun per hour."""
+    from heatscape.citydata import study_area
+    data = ANALYSIS / "data"
+    stops = list(csv.DictReader((data / "bus_stops_sun.csv").open()))
+    by_hour = {}
+    with (data / "bus_stops_sun_by_hour.csv").open() as f:
+        for r in csv.DictReader(f):
+            if r["measure"] == "rider_minutes_in_sun":
+                by_hour[r["stop_id"]] = [round(float(r.get(str(h)) or 0)) for h in STOP_HOURS]
+    names = [r["name"] for r in stops]
+    dup = {n for n in names if names.count(n) > 1}
+    area = shapely.simplify(study_area("philadelphia"), 0.0003)
+    rings = [[[round(x, 5), round(y, 5)] for x, y in g.exterior.coords] for g in getattr(area, "geoms", [area])]
+    w, so, e, n = area.bounds
+    write("stops.json", {
+        "hours": STOP_HOURS, "bounds": [[round(w, 4), round(so, 4)], [round(e, 4), round(n, 4)]], "area": rings,
+        "fields": ["id", "lon", "lat", "name", "direction", "routes", "boardings", "minutesInSun", "shareInSun", "shelter", "byHour"],
+        "stops": [[r["stop_id"], round(float(r["lon"]), 5), round(float(r["lat"]), 5), r["name"],
+                   r["direction"].replace("|", ", ").lower() if r["name"] in dup else "",
+                   r["routes"].replace("|", ", "), round(float(r["boardings"])), round(float(r["rider_minutes_in_sun"])),
+                   round(float(r["share_of_wait_in_sun"] or 0), 3), int(r["has_shelter"] == "True"), by_hour.get(r["stop_id"], [])]
+                  for r in stops],
+    })
+
+
+def stop_numbers() -> dict | None:
+    data = ANALYSIS / "data"
+    if not (data / "bus_stops_sun_summary.json").exists():
+        return None
+    sm = json.loads((data / "bus_stops_sun_summary.json").read_text())
+    hourly = list(csv.DictReader((data / "bus_stops_sun_hourly.csv").open()))
+    rows = [{"hour": int(r["hour"]), "waiting": round(float(r["waiting_trees_cap10"])), "inSun": round(float(r["in_sun_trees_cap10"])),
+             "inSunBuildings": round(float(r["in_sun_buildings_cap10"]))} for r in hourly if 5 <= int(r["hour"]) <= 21]
+    day = [r for r in rows if 9 <= r["hour"] <= 17]
+    peak = max(rows, key=lambda r: r["inSun"] / r["waiting"] if r["waiting"] else 0)
+    stops = list(csv.DictReader((data / "bus_stops_sun.csv").open()))
+    unsheltered = sum(float(r["rider_minutes_in_sun"]) for r in stops if r["has_shelter"] != "True")
+    area = lambda a: {"stops": a["stops"], "sun": round(a["afternoon_sun_share"], 3), "sheltered": round(a["boardings_at_sheltered_stops"], 3)}
+    return {"count": sm["stops"], "boardings": sm["weekday_boardings"],
+            "waitHours": round(sm["rider_minutes_waiting"] / 60), "sunHours": round(sm["rider_minutes_in_sun"] / 60),
+            "dayShare": round(sum(r["inSun"] for r in day) / sum(r["waiting"] for r in day), 3),
+            "peakHour": peak["hour"], "peakShare": round(peak["inSun"] / peak["waiting"], 3),
+            "unshelteredShare": round(unsheltered / sm["rider_minutes_in_sun"], 3),
+            "treeCut": round(1 - sm["rider_minutes_in_sun"] / sm["rider_minutes_in_sun_buildings_only"], 3),
+            "center": area(sm["center_city"]), "outside": area(sm["outside_center_city"]), "hourly": rows}
 
 
 # ---------- static fallbacks in story.html ----------
@@ -309,7 +364,8 @@ def sensitivity(rows: dict) -> list:
 
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
-    steps = {"us": build_us, "philly": build_philly, "shade": build_shade, "numbers": build_numbers, "html": bake_html}
+    steps = {"us": build_us, "philly": build_philly, "shade": build_shade, "stops": build_stops, "numbers": build_numbers,
+             "html": bake_html}
     for name, fn in steps.items():
         if what in (name, "all"):
             fn()

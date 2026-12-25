@@ -3,7 +3,8 @@
  * Every number on the slides comes from story/numbers.json, which
  * analysis/scripts/story_assets.py writes from the same city data the map uses.
  * The route lines come from the map's own routing engine (analysis/story_routes.cjs),
- * and the sunlit-ground frames from the Python copy of the shade model.
+ * the sunlit-ground frames from the Python copy of the shade model, and the bus stops
+ * from analysis/scripts/bus_stops_sun.py (story/stops.json).
  *
  * Motion: GSAP 3 core and SplitText (standard "no charge" licence, vendored).
  * The deck works without the map; the map works without the numbers file.
@@ -210,12 +211,16 @@ $('fullscreen').addEventListener('click', toggleFullscreen);
 // Tooltip
 // ======================================================================
 const tip = $('tip');
-function showTip(lines, x, y) {
+function showTip(lines, x, y, owner = '') {
   tip.replaceChildren(...lines.map(([text, cls]) => el('div', cls, text)));
+  tip.dataset.owner = owner;  // 'stop' when the map shows it, so leaving a stop does not hide a chart's tooltip
   tip.classList.add('on');
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  tip.style.left = `${Math.min(innerWidth - w - 10, x + 14)}px`;
-  tip.style.top = `${Math.min(innerHeight - h - 10, Math.max(10, y + 14))}px`;
+  // Below and right of the pointer; flip to the other side rather than cover the pointer at an edge.
+  const left = x + 14 + w > innerWidth - 10 ? x - 14 - w : x + 14;
+  const top = y + 14 + h > innerHeight - 10 ? y - 14 - h : y + 14;
+  tip.style.left = `${Math.max(10, Math.min(innerWidth - w - 10, left))}px`;
+  tip.style.top = `${Math.max(10, Math.min(innerHeight - h - 10, top))}px`;
 }
 const hideTip = () => tip.classList.remove('on');
 function hover(target, lines) {
@@ -235,6 +240,8 @@ const LEGENDS = {
            ['dash', 'Fastest route'], ['line', 'Route with 1.8 extra minutes']],
   data: [['title', 'Building height'], ['heights', '0 m', '200 m and up'], ['block', C.tree, 'Tree crowns from LiDAR, at their measured height']],
   model: [['glow', 'Ground in direct sun'], ['block', '#24180f', 'Shade from a building or a tree']],
+  stops: [['title', 'Circle area: rider-minutes waiting in direct sun, hour by hour'],
+          ['dot', C.markSun, 'Stop with no City shelter'], ['ring', C.markSun, 'Stop with a City shelter (roof not in the model)']],
 };
 function setLegend(name) {
   const box = $('legend');
@@ -255,11 +262,12 @@ function setLegend(name) {
     }
     const sw = el('span', 'sw');
     if (kind === 'dot') { sw.classList.add('dot'); sw.style.background = a; }
+    if (kind === 'ring') { sw.classList.add('dot'); sw.style.background = 'transparent'; sw.style.border = `2px solid ${a}`; }
     if (kind === 'glow') sw.classList.add('glow');
     if (kind === 'block') { sw.style.height = '12px'; sw.style.background = a; }
     if (kind === 'line') sw.style.background = `linear-gradient(90deg, ${C.markShade}, ${C.markMid}, ${C.markSun})`;
     if (kind === 'dash') sw.style.background = `repeating-linear-gradient(90deg, ${C.ink3} 0 5px, transparent 5px 9px)`;
-    row.append(sw, el('span', null, kind === 'dot' || kind === 'block' ? b : a));
+    row.append(sw, el('span', null, kind === 'dot' || kind === 'block' || kind === 'ring' ? b : a));
     return row;
   }));
   box.classList.add('on');
@@ -413,6 +421,60 @@ function drawSensitivity() {
   });
 }
 
+// Waiting at all bus and trolley stops by hour: in direct sun (bottom) and in shade (top).
+const hourLabel = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+function drawStopHours() {
+  const svg = $('stopHours');
+  const rows = numbers?.stops?.hourly;
+  if (!svg || !rows || !rows.length) return;
+  svg.replaceChildren();
+  const W = 560, L = 34, R = 556, T = 34, B = 170, H = 196;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const max = Math.ceil(Math.max(...rows.map(r => r.waiting)) / 10000) * 10000;
+  const y = v => B - (v / max) * (B - T);
+  for (let v = 0; v <= max; v += 10000) {
+    svg.append(svgEl('line', {x1: L, x2: R, y1: y(v), y2: y(v), stroke: v ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.22)'}));
+    const t = svgEl('text', {x: L - 7, y: y(v) + 5, 'text-anchor': 'end'}); t.textContent = v ? `${v / 1000}k` : '0'; svg.append(t);
+  }
+  const key = (x, color, label) => {
+    svg.append(svgEl('rect', {x, y: 5, width: 11, height: 11, rx: 2, fill: color}));
+    const t = svgEl('text', {x: x + 17, y: 15}); t.textContent = label; t.style.fill = C.ink2; svg.append(t);
+  };
+  key(L, C.markSun, 'Rider-minutes in direct sun');
+  key(L + 232, C.markShade, 'In shade, or dark');
+  const bw = (R - L) / rows.length;
+  const bars = rows.map((r, i) => {
+    const x = L + i * bw + 3, w = bw - 6;
+    const g = svgEl('g', {tabindex: 0, role: 'img',
+      'aria-label': `${hourLabel(r.hour)}: ${fmt(r.waiting)} rider-minutes of waiting, ${fmt(r.inSun)} in direct sun`});
+    const ySun = y(r.inSun), yAll = y(r.waiting);
+    const sun = svgEl('rect', {x, width: w, y: ySun, height: Math.max(0, B - ySun), rx: 2, fill: C.markSun});
+    const shade = svgEl('rect', {x, width: w, y: yAll, height: Math.max(0, ySun - yAll - 2), rx: 2, fill: C.markShade});
+    g.append(svgEl('rect', {x: x - 3, y: T - 6, width: bw, height: B - T + 6, fill: 'transparent'}), shade, sun);
+    if (r.hour % 3 === 0) {
+      const t = svgEl('text', {x: x + w / 2, y: B + 19, 'text-anchor': 'middle'});
+      t.textContent = `${r.hour % 12 || 12}${r.hour < 12 ? 'a' : 'p'}`;
+      svg.append(t);
+    }
+    g.addEventListener('pointerenter', () => svg.onHour?.(r.hour));
+    g.addEventListener('focus', () => svg.onHour?.(r.hour));
+    g.addEventListener('blur', () => svg.onHourEnd?.());
+    hover(g, () => [[`${hourLabel(r.hour)} departures`], [`${fmt(r.waiting)} rider-minutes of waiting`],
+      [`${fmt(r.inSun)} in direct sun (${fmt(r.inSun / r.waiting, 'pct')})`],
+      [`Buildings only, no trees: ${fmt(r.inSunBuildings / r.waiting, 'pct')} in sun`, 'muted']]);
+    svg.append(g);
+    return {g, sun, shade, r, ySun, yAll};
+  });
+  svg._hour = h => bars.forEach(({g, r}) => { g.style.opacity = h == null || r.hour === h ? 1 : .5; });
+  svg.addEventListener('pointerleave', () => svg.onHourEnd?.());
+  if (!HAS_GSAP || REDUCE) return;
+  svg._play = () => bars.forEach(({sun, shade, ySun, yAll}, i) => {
+    const d = {duration: .8, delay: .3 + i * .035, ease: 'power3.out', overwrite: true};
+    gsap.fromTo(sun, {attr: {y: B, height: 0}}, {...d, attr: {y: ySun, height: Math.max(0, B - ySun)}});
+    gsap.fromTo(shade, {attr: {y: ySun - 2, height: 0}}, {...d, attr: {y: yAll, height: Math.max(0, ySun - yAll - 2)}});
+  });
+}
+
 const playChart = id => { const svg = $(id); if (svg && svg._play) svg._play(); };
 
 // ======================================================================
@@ -421,7 +483,7 @@ const playChart = id => { const svg = $(id); if (svg && svg._play) svg._play(); 
 const US_BOUNDS = [[-124.8, 24.4], [-66.9, 49.4]];
 const PHILLY = {hall: [-75.1636, 39.9524], rittenhouse: [-75.1719, 39.9495]};
 const zfade = (z0, v0, z1, v1) => ['interpolate', ['linear'], ['zoom'], z0, v0, z1, v1];
-let map = null, mapState = {us: false, city: false}, routes = {}, shade = null, markers = [], cityProxies = [];
+let map = null, mapState = {us: false, city: false}, routes = {}, shade = null, markers = [], cityProxies = [], stopsData = null;
 let orbitOn = false, sunTimer = 0, sunPlaying = false, routeTween = null, lastScene = null;
 
 const SCENES = {
@@ -430,6 +492,7 @@ const SCENES = {
   'route-fast': {camera: 'route', legend: 'route', sun: .42, route: 'fast', markers: true},
   'route-tradeoff': {camera: 'route2', legend: 'route2', sun: .34, route: 'both', markers: true, chart: 'tradeoff'},
   'cities': {camera: 'us', panel: 'panelCities', glow: 'soft', chart: 'dumbbell'},
+  'stops': {camera: 'stops', legend: 'stops', clock: true, stops: true, chart: 'stopHours', dim: true, trees: .1},
   'data': {camera: 'data', legend: 'data', heights: true, trees3d: true, orbit: true},
   'model': {camera: 'model', legend: 'model', sun: .7, play: true, clock: true, trees: .16},
   'checks': {camera: 'checks', panel: 'panelChecks', sun: .15, orbit: true, chart: 'sensitivity', dim: true, trees: .14},
@@ -484,6 +547,7 @@ function camera(name) {
     case 'model': { const c = fit(routeBounds(['fastest']), 20); return {...c, zoom: c.zoom - .15, pitch: 38}; }
     case 'checks': return {center: PHILLY.hall, zoom: 14.6, pitch: 55, bearing: 40, padding: pad};
     case 'limits': return {center: PHILLY.rittenhouse, zoom: isPhone() ? 14.6 : 15.1, pitch: 50, bearing: 30, padding: pad};
+    case 'stops': return fit(stopsData?.bounds || [[-75.2274, 39.9138], [-75.136, 39.9675]], 0, {pitch: 0});
   }
   return null;
 }
@@ -502,10 +566,12 @@ function initMap() {
   const routesP = getJSON('story/routes.json');
   const phillyP = getJSON('story/philly.json');
   const shadeP = getJSON('story/shade.json');
+  const stopsP = getJSON('story/stops.json').catch(err => { console.warn('stops.json', err); return null; });
   Promise.all([loaded, usP]).then(([, us]) => { addUS(us); mapState.us = true; refreshScene(); })
     .catch(err => console.warn('US layers', err));
-  Promise.all([loaded, routesP, phillyP, shadeP]).then(([, r, p, s]) => {
+  Promise.all([loaded, routesP, phillyP, shadeP, stopsP]).then(([, r, p, s, st]) => {
     addCity(p, s, r);
+    if (st) addStops(st);
     mapState.city = true;
     $('loading').hidden = true;
     refreshScene();
@@ -767,6 +833,123 @@ function startOrbit() {
 }
 const stopOrbit = () => { orbitOn = false; };
 
+// ---------- bus stops ----------
+// Circle area follows the rider-minutes waiting in direct sun at each stop in that hour; the clock
+// sweeps the day in 15-minute steps, interpolating between hourly values.
+const STOP_FIRST = 6 * 60, STOP_LAST = 20 * 60 + 45;
+let stopsTimer = 0, stopsPlaying = false, stopHover = null, stopsMinute = 9 * 60, stopsResume = 0;
+function addStops(data) {
+  stopsData = data;
+  const F = Object.fromEntries(data.fields.map((f, i) => [f, i]));
+  const features = data.stops.map(s => {
+    const props = {i: s[F.id], n: s[F.name], d: s[F.direction], r: s[F.routes], b: s[F.boardings], m: s[F.minutesInSun],
+      s: s[F.shareInSun], sh: s[F.shelter]};
+    s[F.byHour].forEach((v, k) => { props[`h${k}`] = v; });
+    return {type: 'Feature', properties: props, geometry: {type: 'Point', coordinates: [s[F.lon], s[F.lat]]}};
+  });
+  map.addSource('stops-area', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'Polygon', coordinates: data.area}}});
+  map.addLayer({id: 'stops-area', type: 'line', source: 'stops-area',
+    paint: {'line-color': C.ink3, 'line-width': 1, 'line-dasharray': [2, 3], 'line-opacity': 0, 'line-opacity-transition': {duration: 700}}});
+  map.addSource('stops', {type: 'geojson', data: {type: 'FeatureCollection', features}, promoteId: 'i'});
+  const sheltered = ['==', ['get', 'sh'], 1], lit = ['boolean', ['feature-state', 'hl'], false];
+  map.addLayer({id: 'stops', type: 'circle', source: 'stops', paint: {
+    'circle-radius': stopRadius(7),
+    'circle-color': ['case', sheltered, 'rgba(14, 9, 6, .55)', C.markSun],
+    'circle-stroke-color': ['case', lit, C.ink, sheltered, C.markSun, 'rgba(14, 9, 6, .75)'],
+    'circle-stroke-width': ['case', lit, 2.5, sheltered, 1.6, .6],
+    'circle-opacity': 0, 'circle-stroke-opacity': 0,
+    'circle-opacity-transition': {duration: 700}, 'circle-stroke-opacity-transition': {duration: 700},
+  }});
+}
+// Radius in pixels at the stop's value for a fractional hour index (0 = 6 AM), scaled with zoom.
+function stopRadius(x) {
+  const n = stopsData ? stopsData.hours.length : 15;
+  let v = 0;  // x = null: an hour with no sun (before 6 AM or after 8 PM)
+  if (x != null) {
+    x = Math.max(0, Math.min(n - 1, x));
+    const k = Math.floor(x), t = x - k, k2 = Math.min(n - 1, k + 1);
+    v = t < .01 ? ['get', `h${k}`] : ['+', ['*', ['get', `h${k}`], 1 - t], ['*', ['get', `h${k2}`], t]];
+  }
+  const r = ['+', 1.5, ['*', .55, ['sqrt', v]]];
+  return ['interpolate', ['linear'], ['zoom'], 10.5, ['*', .55, r], 12.2, r, 14, ['*', 1.8, r]];
+}
+function setStopsTime(m) {
+  if (!map.getLayer('stops')) return;
+  const x = m / 60 - 6.5, n = stopsData ? stopsData.hours.length : 15;  // hour h's value sits at h:30
+  map.setPaintProperty('stops', 'circle-radius', stopRadius(x < -.5 || x > n - .5 ? null : x));
+  stopsMinute = m;
+  $('clockTime').textContent = clockLabel(m);
+  $('clockBar').style.width = `${Math.max(0, Math.min(1, (m - STOP_FIRST) / (STOP_LAST - STOP_FIRST))) * 100}%`;
+  $('stopHours')?._hour?.(Math.floor(m / 60));
+}
+function playStops(from = 9 * 60) {
+  stopStops();
+  stopsPlaying = true;
+  let m = from, next = performance.now() + 300;
+  const tick = now => {
+    if (!stopsPlaying) return;
+    if (now >= next) {
+      setStopsTime(m);
+      const end = m >= STOP_LAST;
+      next = now + (end ? 1800 : 140);
+      m = end ? STOP_FIRST : m + 15;
+    }
+    stopsTimer = requestAnimationFrame(tick);
+  };
+  stopsTimer = requestAnimationFrame(tick);
+}
+function stopStops() {
+  stopsPlaying = false;
+  cancelAnimationFrame(stopsTimer);
+  clearTimeout(stopsResume);
+  $('stopHours')?._hour?.(null);
+}
+// Hovering a bar of the hourly chart shows that hour on the map; leaving the chart resumes the day.
+function linkStopHours() {
+  const svg = $('stopHours');
+  if (!svg) return;
+  svg.onHour = h => {
+    if (!lastScene?.stops || !map?.getLayer('stops')) return;
+    stopStops();
+    setStopsTime(h * 60 + 30);
+  };
+  svg.onHourEnd = () => {
+    clearTimeout(stopsResume);
+    if (!lastScene?.stops || REDUCE) return;
+    stopsResume = setTimeout(() => {
+      if (lastScene?.stops) playStops(Math.max(STOP_FIRST, Math.min(STOP_LAST, Math.round((stopsMinute - 30) / 15) * 15)));
+    }, 700);
+  };
+}
+function clearStopHover() {
+  if (stopHover != null && map?.getSource('stops')) map.setFeatureState({source: 'stops', id: stopHover}, {hl: false});
+  if (stopHover != null && tip.dataset.owner === 'stop') hideTip();
+  stopHover = null;
+}
+addEventListener('pointermove', e => {
+  if (!map || !lastScene?.stops || !map.getLayer('stops')) return;
+  if (e.target.closest?.('.slide, .topbar, .pager, .dots, .panel')) { clearStopHover(); return; }
+  const box = map.getCanvas().getBoundingClientRect();
+  const x = e.clientX - box.left, y = e.clientY - box.top;
+  const hits = map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], {layers: ['stops']});
+  if (!hits.length) { clearStopHover(); return; }
+  let best = hits[0], bd = Infinity;
+  for (const f of hits) {
+    const p = map.project(f.geometry.coordinates), d = (p.x - x) ** 2 + (p.y - y) ** 2;
+    if (d < bd) { bd = d; best = f; }
+  }
+  const id = best.properties.i;
+  if (id !== stopHover) {
+    clearStopHover();
+    stopHover = id;
+    map.setFeatureState({source: 'stops', id}, {hl: true});
+  }
+  const p = best.properties;
+  showTip([[p.d ? `${p.n} (${p.d})` : p.n], [`Routes ${p.r} · ${fmt(p.b)} weekday boardings`],
+    [`${fmt(p.m)} rider-minutes waiting in direct sun, ${fmt(p.s, 'pct')} of all waiting`],
+    [p.sh ? 'City shelter: its roof is not in the shade model' : 'No City shelter', 'muted']], e.clientX, e.clientY, 'stop');
+});
+
 // ---------- scenes ----------
 function moveCamera(sc, instant) {
   const cam = camera(sc.camera);
@@ -783,6 +966,7 @@ function scene(name, dir, first) {
   document.body.classList.toggle('scene-us', (sc.camera || '').startsWith('us'));
   setLegend(sc.legend);
   $('clock').classList.toggle('on', !!sc.clock);
+  document.body.classList.toggle('with-clock', !!sc.clock);  // phones: the legend makes room for the clock card
   if (sc.chart) setTimeout(() => playChart(sc.chart), first ? 200 : 150);
   hideTip();
   lastScene = sc;
@@ -802,6 +986,8 @@ function refreshScene() {
   appliedName = key;
   stopOrbit();
   stopSun();
+  stopStops();
+  clearStopHover();
   if (routeTween) { routeTween.kill(); routeTween = null; }
   if (sc.glow) citiesGlow(sc.glow);
   if (mapState.city) {
@@ -813,6 +999,12 @@ function refreshScene() {
     map.setPaintProperty('sun', 'raster-opacity', sc.sun || 0);
     if (!sc.play) setFrame('1500');
     markers.forEach(m => m.getElement().classList.toggle('on', !!sc.markers));
+    if (map.getLayer('stops')) {
+      map.setPaintProperty('stops', 'circle-opacity', sc.stops ? .92 : 0);
+      map.setPaintProperty('stops', 'circle-stroke-opacity', sc.stops ? 1 : 0);
+      map.setPaintProperty('stops-area', 'line-opacity', sc.stops ? .45 : 0);
+      if (sc.stops) setStopsTime(REDUCE ? 13 * 60 : 9 * 60);
+    }
     const flying = !REDUCE;
     if (sc.route === 'fast') {
       showRoute('extra2', 0);
@@ -833,6 +1025,7 @@ function refreshScene() {
   const after = fn => (map.isMoving() ? map.once('moveend', fn) : fn());
   if (sc.orbit) after(() => { if (lastScene === sc) startOrbit(); });
   if (sc.play && !REDUCE) after(() => { if (lastScene === sc) playSun(); });
+  if (sc.stops && !REDUCE) after(() => { if (lastScene === sc) playStops(); });
 }
 
 // First view: start a little wide and settle in.
@@ -856,7 +1049,7 @@ function start() {
   const ready = document.fonts ? document.fonts.ready : Promise.resolve();
   const numbersP = getJSON('story/numbers.json').then(n => { numbers = n; }).catch(err => console.warn('numbers.json', err));
   Promise.all([ready, numbersP]).then(() => {
-    if (numbers) { bindNumbers(); drawTradeoff(); drawDumbbell(); drawSensitivity(); }
+    if (numbers) { bindNumbers(); drawTradeoff(); drawDumbbell(); drawSensitivity(); drawStopHours(); linkStopHours(); }
     splitTitles();
     go(fromHash());
   });

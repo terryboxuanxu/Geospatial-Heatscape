@@ -1,0 +1,237 @@
+{
+ "date": "2026-07-15",
+ "wait_cap_min": 10,
+ "wait_caps_tested": [
+  5.0,
+  10.0,
+  15.0
+ ],
+ "shelter_radius_m": 15.0,
+ "columns_used": {
+  "stop": "Stop_Code",
+  "route": "Route",
+  "boardings": "Weekdays_O",
+  "name": "Stop"
+ },
+ "sources": {
+  "gtfs": {
+   "url": "https://github.com/septadev/GTFS/releases/download/v202608091/gtfs_public.zip",
+   "bytes": 20767915,
+   "stops_in_box": 2411,
+   "departure_rows": 69379,
+   "service_date": "2026-08-12",
+   "weekday": "Wednesday",
+   "service_ids": [
+    "10",
+    "140",
+    "16",
+    "22",
+    "28",
+    "308152",
+    "308846",
+    "336010",
+    "34010",
+    "340540",
+    "340946",
+    "341352",
+    "391616",
+    "391916",
+    "40",
+    "46",
+    "52",
+    "740",
+    "910"
+   ],
+   "trips_that_day": 14665,
+   "feed_version": "v202608091",
+   "feed_start_date": "20260809",
+   "feed_end_date": "20260822"
+  },
+  "ridership_bus_summer2025": {
+   "url": "https://hub.arcgis.com/api/v3/datasets/82ba2e478c6c4ce2a9e24659f48ec437_0/downloads/data?format=geojson&spatialRefId=4326&where=1%3D1",
+   "rows_citywide": 18088,
+   "rows_in_box": 3102,
+   "columns": [
+    "FID",
+    "Mode",
+    "Source",
+    "Route",
+    "Direction",
+    "Stop_Code",
+    "Stop",
+    "Lat",
+    "Lon",
+    "Weekdays_O",
+    "Weekdays_1",
+    "Saturdays_",
+    "Saturdays1",
+    "Sundays_On",
+    "Sundays_Of",
+    "lon",
+    "lat"
+   ]
+  },
+  "ridership_trolley_summer2025": {
+   "url": "https://hub.arcgis.com/api/v3/datasets/7b31ef6b84744c1d8eba890a0456e5f0_0/downloads/data?format=geojson&spatialRefId=4326&where=1%3D1",
+   "rows_citywide": 646,
+   "rows_in_box": 325,
+   "columns": [
+    "FID",
+    "Mode",
+    "Source",
+    "Route",
+    "Direction",
+    "Stop_Code",
+    "Stop",
+    "Lat",
+    "Lon",
+    "Weekdays_O",
+    "Weekdays_1",
+    "Saturdays_",
+    "Saturdays1",
+    "Sundays_On",
+    "Sundays_Of",
+    "lon",
+    "lat"
+   ]
+  },
+  "shelters": {
+   "url": "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/bus_transit_shelters/FeatureServer/0/query",
+   "rows_citywide": 487,
+   "rows_in_box": 207,
+   "columns": [
+    "objectid",
+    "site",
+    "siteid",
+    "stopid",
+    "lat",
+    "long",
+    "productgroup",
+    "lon"
+   ]
+  },
+  "acs": {
+   "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-<table>.dat",
+   "year": 2024,
+   "survey": "ACS 2020-2024 5-year",
+   "method": "table-based summary file",
+   "tracts": 408,
+   "variables": {
+    "B08201_001": "households",
+    "B08201_002": "households_no_vehicle",
+    "B17001_001": "poverty_universe",
+    "B17001_002": "below_poverty",
+    "B01001_001": "population",
+    "B01001_020": "male_65plus_20",
+    "B01001_021": "male_65plus_21",
+    "B01001_022": "male_65plus_22",
+    "B01001_023": "male_65plus_23",
+    "B01001_024": "male_65plus_24",
+    "B01001_025": "male_65plus_25",
+    "B01001_044": "female_65plus_44",
+    "B01001_045": "female_65plus_45",
+    "B01001_046": "female_65plus_46",
+    "B01001_047": "female_65plus_47",
+    "B01001_048": "female_65plus_48",
+    "B01001_049": "female_65plus_49",
+    "B08301_001": "workers",
+    "B08301_010": "workers_public_transit",
+    "B14001_001": "population_3plus",
+    "B14001_008": "college_undergrad",
+    "B14001_009": "graduate_school",
+    "B17010_001": "families",
+    "B17010_002": "families_below_poverty"
+   }
+  },
+  "tracts": {
+   "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_42_tract_500k.zip",
+   "tracts_in_box": 146
+  }
+ },
+ "left_out": {
+  "trolley tunnel station": {
+   "rows": 75,
+   "weekday_boardings": 21043.0,
+   "stops": [
+    "13th St",
+    "15th St/City Hall",
+    "19th St",
+    "22nd St",
+    "33rd St",
+    "36th-Sansom",
+    "37th-Spruce",
+    "Drexel Station at 30th St"
+   ]
+  },
+  "under the elevated line": {
+   "rows": 12,
+   "weekday_boardings": 1519.0,
+   "stops": [
+    "46th St & Market St - FS",
+    "52nd St & Market St - north",
+    "Farragut St & Market St",
+    "Farragut St & Market St - FS",
+    "Market St & 46th St",
+    "Market St & 48th St - FS",
+    "Market St & 49th St - FS",
+    "Market St & 50th St - FS",
+    "Market St & 51st St - FS",
+    "Market St & 52nd St - FS",
+    "Market St & Farragut St - FS"
+   ]
+  }
+ },
+ "ridership_rows_kept": 2171,
+ "ridership_rows_unmatched": 37,
+ "weekday_boardings_unmatched": 1181.0,
+ "match": {
+  "id": 2125,
+  "nearby": 9
+ },
+ "stops": 1444,
+ "stops_by_mode": {
+  "bus": 1393,
+  "trolley": 50,
+  "bus|trolley": 1
+ },
+ "stops_with_shelter": 156,
+ "shelter_matching": {
+  "shelters_in_box": 207,
+  "matched_by_id": 156,
+  "matched_by_distance": 3,
+  "not_matched": 48
+ },
+ "stops_moved_out_of_buildings": 127,
+ "weekday_boardings": 99227.0,
+ "rider_minutes_waiting": 701335.8958113068,
+ "rider_minutes_in_sun": 199818.6740184677,
+ "rider_minutes_in_sun_buildings_only": 286766.9487117034,
+ "rider_minutes_in_sun_by_cap": {
+  "5": 146943.08513260505,
+  "10": 199818.67401846766,
+  "15": 212166.89305591513
+ },
+ "top20_overlap_cap5_vs_cap10": 17,
+ "top20_overlap_cap15_vs_cap10": 19,
+ "top20_overlap_buildings_only_vs_trees": 16,
+ "center_city_box": [
+  -75.18,
+  39.941,
+  -75.14,
+  39.958
+ ],
+ "center_city": {
+  "stops": 403,
+  "weekday_boardings": 45829.0,
+  "afternoon_sun_share": 0.3914175522049358,
+  "share_of_wait_in_sun": 0.21953983049324058,
+  "boardings_at_sheltered_stops": 0.5248423487311528
+ },
+ "outside_center_city": {
+  "stops": 1041,
+  "weekday_boardings": 53398.0,
+  "afternoon_sun_share": 0.5978618113037941,
+  "share_of_wait_in_sun": 0.3420048659038247,
+  "boardings_at_sheltered_stops": 0.11622158133263417
+ }
+}

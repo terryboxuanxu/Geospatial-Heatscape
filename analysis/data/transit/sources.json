@@ -1,0 +1,145 @@
+{
+ "gtfs": {
+  "url": "https://github.com/septadev/GTFS/releases/download/v202608091/gtfs_public.zip",
+  "bytes": 20767915,
+  "stops_in_box": 2411,
+  "departure_rows": 69379,
+  "service_date": "2026-08-12",
+  "weekday": "Wednesday",
+  "service_ids": [
+   "10",
+   "140",
+   "16",
+   "22",
+   "28",
+   "308152",
+   "308846",
+   "336010",
+   "34010",
+   "340540",
+   "340946",
+   "341352",
+   "391616",
+   "391916",
+   "40",
+   "46",
+   "52",
+   "740",
+   "910"
+  ],
+  "trips_that_day": 14665,
+  "feed_version": "v202608091",
+  "feed_start_date": "20260809",
+  "feed_end_date": "20260822"
+ },
+ "ridership_bus_summer2025": {
+  "url": "https://hub.arcgis.com/api/v3/datasets/82ba2e478c6c4ce2a9e24659f48ec437_0/downloads/data?format=geojson&spatialRefId=4326&where=1%3D1",
+  "rows_citywide": 18088,
+  "rows_in_box": 3102,
+  "columns": [
+   "FID",
+   "Mode",
+   "Source",
+   "Route",
+   "Direction",
+   "Stop_Code",
+   "Stop",
+   "Lat",
+   "Lon",
+   "Weekdays_O",
+   "Weekdays_1",
+   "Saturdays_",
+   "Saturdays1",
+   "Sundays_On",
+   "Sundays_Of",
+   "lon",
+   "lat"
+  ]
+ },
+ "ridership_trolley_summer2025": {
+  "url": "https://hub.arcgis.com/api/v3/datasets/7b31ef6b84744c1d8eba890a0456e5f0_0/downloads/data?format=geojson&spatialRefId=4326&where=1%3D1",
+  "rows_citywide": 646,
+  "rows_in_box": 325,
+  "columns": [
+   "FID",
+   "Mode",
+   "Source",
+   "Route",
+   "Direction",
+   "Stop_Code",
+   "Stop",
+   "Lat",
+   "Lon",
+   "Weekdays_O",
+   "Weekdays_1",
+   "Saturdays_",
+   "Saturdays1",
+   "Sundays_On",
+   "Sundays_Of",
+   "lon",
+   "lat"
+  ]
+ },
+ "shelters": {
+  "url": "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/bus_transit_shelters/FeatureServer/0/query",
+  "rows_citywide": 487,
+  "rows_in_box": 207,
+  "columns": [
+   "objectid",
+   "site",
+   "siteid",
+   "stopid",
+   "lat",
+   "long",
+   "productgroup",
+   "lon"
+  ]
+ },
+ "acs": {
+  "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-<table>.dat",
+  "year": 2024,
+  "survey": "ACS 2020-2024 5-year",
+  "method": "table-based summary file",
+  "tracts": 408,
+  "variables": {
+   "B08201_001": "households",
+   "B08201_002": "households_no_vehicle",
+   "B17001_001": "poverty_universe",
+   "B17001_002": "below_poverty",
+   "B01001_001": "population",
+   "B01001_020": "male_65plus_20",
+   "B01001_021": "male_65plus_21",
+   "B01001_022": "male_65plus_22",
+   "B01001_023": "male_65plus_23",
+   "B01001_024": "male_65plus_24",
+   "B01001_025": "male_65plus_25",
+   "B01001_044": "female_65plus_44",
+   "B01001_045": "female_65plus_45",
+   "B01001_046": "female_65plus_46",
+   "B01001_047": "female_65plus_47",
+   "B01001_048": "female_65plus_48",
+   "B01001_049": "female_65plus_49",
+   "B08301_001": "workers",
+   "B08301_010": "workers_public_transit",
+   "B14001_001": "population_3plus",
+   "B14001_008": "college_undergrad",
+   "B14001_009": "graduate_school",
+   "B17010_001": "families",
+   "B17010_002": "families_below_poverty"
+  }
+ },
+ "tracts": {
+  "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_42_tract_500k.zip",
+  "tracts_in_box": 146
+ },
+ "_run": {
+  "retrieved_at": "2026-12-25T06:38:59+00:00",
+  "box": [
+   -75.233417,
+   39.9078,
+   -75.13,
+   39.9735
+  ],
+  "failed": []
+ }
+}
