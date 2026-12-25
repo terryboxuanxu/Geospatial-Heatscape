@@ -12,7 +12,8 @@ Sources (all public, no key needed)
   SEPTA Bus Stop Summary           Summer 2025, average weekday boardings by stop (SEPTA open data)
   SEPTA Trolley Stop Summary       Summer 2025
   Bus transit shelters             City of Philadelphia and Intersection (OpenDataPhilly)
-  ACS 2020-2024 5-year             Philadelphia County tracts: vehicles, poverty, age, commute mode
+  ACS 2020-2024 5-year             Philadelphia County tracts: vehicles, poverty (people and families),
+                                   age, commute mode, college enrollment
                                    (Census Data API; if it refuses, the table-based summary file)
   Cartographic boundary tracts     Census Bureau, 2024
 
@@ -66,6 +67,13 @@ ACS_VARS = {
     **{f"B01001_0{n}": f"female_65plus_{n}" for n in range(44, 50)},
     "B08301_001": "workers",
     "B08301_010": "workers_public_transit",
+    # Off-campus students count toward the poverty rate, so student areas look poor: these two
+    # tables let the analysis flag student tracts and check the result with family poverty.
+    "B14001_001": "population_3plus",
+    "B14001_008": "college_undergrad",
+    "B14001_009": "graduate_school",
+    "B17010_001": "families",
+    "B17010_002": "families_below_poverty",
 }
 TRACTS_URLS = [
     "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_42_tract_500k.zip",
